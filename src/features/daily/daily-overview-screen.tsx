@@ -1,3 +1,4 @@
+import { practiceScore } from '@/features/questions/practice';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useRef } from 'react';
@@ -9,7 +10,7 @@ import { Box } from '@/components/ui/box';
 import { Text } from '@/components/ui/text';
 import { getColorTokenHex } from '@/theme/color-tokens';
 
-import { getDailySession } from './daily-challenge';
+import { getDailySession, getDailyQuestionLimit } from './daily-challenge';
 import { useDailyStudy } from './daily-study';
 import { StreakCalendar } from './streak-calendar';
 
@@ -44,7 +45,8 @@ export default function DailyOverviewScreen() {
   const session = getDailySession(data, today);
   const completed = data.completedDays.includes(today);
   const questionCount = session?.questions.length ?? data.settings.questionCount;
-  const reviewed = session?.reviewedCount ?? 0;
+  const reviewed = session ? practiceScore(session.questions, session.practice).correct : 0;
+  const emptyPool = !session && getDailyQuestionLimit(data.settings.selectedCategories) === 0;
   const progress = completed ? 100 : (100 * reviewed) / questionCount;
   const statusMessage = {
     ready: null,
@@ -109,27 +111,34 @@ export default function DailyOverviewScreen() {
                   <Text className="text-base font-bold text-foreground">
                     {completed ? 'Completed today' : 'Today’s challenge'}
                   </Text>
-                  {!completed ? (
+                  {!completed && !emptyPool ? (
                     <Text className="text-sm text-muted-foreground">
-                      {reviewed + ' of ' + questionCount + ' reviewed'}
+                      {reviewed + ' of ' + questionCount + ' correct'}
                     </Text>
                   ) : null}
                 </Box>
-                <Box className="h-1.5 overflow-hidden rounded-full bg-secondary" aria-hidden>
-                  <Box
-                    className="h-full rounded-full bg-primary"
-                    style={{ width: `${progress}%` }}
-                  />
-                </Box>
+                {(!emptyPool || completed) && (
+                  <Box className="h-1.5 overflow-hidden rounded-full bg-secondary" aria-hidden>
+                    <Box
+                      className="h-full rounded-full bg-primary"
+                      style={{ width: `${progress}%` }}
+                    />
+                  </Box>
+                )}
                 {!completed ? (
                   <Button
-                    isDisabled={busy}
+                    isDisabled={busy || emptyPool}
                     onPress={async () => {
                       if ((await start(today)) && focused.current) router.push('/daily/play');
                     }}
                   >
                     <ButtonText>{session ? 'Continue' : 'Start'}</ButtonText>
                   </Button>
+                ) : null}
+                {emptyPool && !completed ? (
+                  <Text className="text-muted-foreground">
+                    Choose a category with five-choice questions in Daily settings.
+                  </Text>
                 ) : null}
                 {saveError ? (
                   <Text role="alert" className="text-sm text-destructive">

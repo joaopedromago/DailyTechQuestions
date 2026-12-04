@@ -1,3 +1,4 @@
+import { currentIndex, practiceScore } from '@/features/questions/practice';
 import { router } from 'expo-router';
 import { useState } from 'react';
 
@@ -50,23 +51,27 @@ export default function DailyPlayScreen() {
     );
   }
 
-  const position = session.reviewedCount;
-  const questionCount = session.questions.length;
-  const advance = () => void review(session.day, position);
-  const questionKey = session.day + '-' + position;
-
+  const { practice, questions, day } = session;
+  const score = practiceScore(questions, practice);
+  const { turn, feedback } = practice;
+  const attemptKey = day + '-' + turn;
   return (
     <QuestionDetailView
-      key={questionKey}
-      disclosureKey={questionKey}
+      key={attemptKey}
+      disclosureKey={attemptKey}
       mode="daily"
-      positionLabel={'Question ' + (position + 1) + ' of ' + questionCount}
-      question={session.questions[position]}
+      positionLabel={score.correct + ' of ' + score.total + ' correct'}
+      question={questions[currentIndex(practice)]}
+      feedback={feedback}
       isAdvancing={busy}
-      isLastQuestion={position === questionCount - 1}
       progressSaveError={saveError}
-      onNext={advance}
-      onFinish={advance}
+      onSubmit={(submission) => void review(day, { type: 'submit', turn, submission })}
+      onNext={
+        feedback && !score.canFinish
+          ? () => void review(day, { type: 'continue', turn })
+          : undefined
+      }
+      onFinish={score.canFinish ? () => void review(day, { type: 'finish', turn }) : undefined}
       onReturn={goBack}
     />
   );

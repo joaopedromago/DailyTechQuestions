@@ -46,7 +46,7 @@ const DailyStudyContext = createContext<{
   reminderStatus: ReminderStatus;
   reload: () => void;
   start: (day: string) => Promise<boolean>;
-  review: (day: string, position: number) => Promise<boolean>;
+  review: (day: string, action: Parameters<typeof reviewDailyQuestion>[2]) => Promise<boolean>;
   setReminders: (enabled: boolean) => Promise<void>;
   saveSettings: (settings: DailyChallengeSettings) => Promise<boolean>;
 } | null>(null);
@@ -229,10 +229,10 @@ export function DailyStudyProvider({ children }: { children: ReactNode }) {
     return !refreshIfExpired(day) && Boolean(getDailySession(dataRef.current, day));
   };
 
-  const review = async (day: string, position: number) => {
+  const review = async (day: string, action: Parameters<typeof reviewDailyQuestion>[2]) => {
     if (refreshIfExpired(day)) return false;
     return update(
-      (current) => (refreshIfExpired(day) ? current : reviewDailyQuestion(current, day, position)),
+      (current) => (refreshIfExpired(day) ? current : reviewDailyQuestion(current, day, action)),
       (current, next) =>
         Platform.OS !== 'web' &&
         current.remindersEnabled &&

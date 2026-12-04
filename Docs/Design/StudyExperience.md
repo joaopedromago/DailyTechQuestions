@@ -8,9 +8,8 @@ question catalog ownership are summarized in [Current Application](../Systems/Cu
 ## Purpose and home menu
 
 The app is a self-guided study tool for Node, NestJS, Python, TypeScript, JavaScript, React,
-Computer Science, AI Tools, System Design, Backend, and JavaScript code-output questions. It does
-not ask learners to submit answers, grade responses, award points, or compete. Questions can be
-reviewed alone or discussed with another person.
+Computer Science, AI Tools, System Design, Backend, and JavaScript code-output questions. Learners can practice individually or discuss prompts with another person.
+Five-choice questions have one correct answer and four plausible alternatives. Open-ended questions keep their explanations and remain available for discussion.
 
 The home menu shows a **Daily Challenge** card with today's progress and the total streak. It also
 offers **Start Random Quiz**, **View Questions**, **Continue**, and **History**. Continue remains
@@ -30,11 +29,9 @@ the total. The calendar marks completed dates and frozen dates, with earlier dat
 
 The settings gear opens **Daily Settings**. All question categories start selected, and the daily
 count defaults to five. Choose at least one category and a whole number from one through the
-number of questions in the selected categories. Saved settings apply to the next challenge started.
+number of five-choice questions in the selected categories. An empty eligible pool prompts the learner to change categories. Saved settings apply to the next challenge started.
 
-Starting a date's challenge samples distinct questions from the selected categories. The app saves
-their order and progress on the device. Reveal the quick answer and select **Next** for each
-question, then **Finish** on the last one. The full answer stays optional. Leaving the challenge
+Each challenge samples distinct eligible questions. Progress counts correct answers. A miss moves the question to the end of the pending queue. **Finish** awards the streak day after every question has a correct submission. Leaving the challenge
 pauses it, and the same set resumes during that date even if settings change. At local midnight,
 unfinished progress expires and a new challenge becomes available. Only the daily challenge awards
 a streak day.
@@ -70,15 +67,11 @@ catalog is never mutated.
 The shared question view displays the question first. For `JavascriptCode`, it displays the fixed
 prompt “What this code do?” and the raw `question` value in a syntax-colored JavaScript code block.
 The block follows the selected light or dark appearance and wraps long lines to the available width;
-browse rows keep their one-line plain-text preview. **See answer**
-expands the answer panel and shows the question category and `shortAnswer`; the same control becomes
-**Hide answer** and collapses the quick and full answers. **See full answer** reveals `longAnswer`
-and clickable `referenceUrls` inside the expanded panel. JavaScript code questions have no
-reference links; their answers give the Node.js output and explanation. In quiz mode, **Next
-Question** (or **Finish Quiz** on the last question) is shown after the full answer is revealed.
-Previous and next controls and horizontal swipes also navigate while answers are hidden. Mobile
-system back moves to the previous quiz position, or returns to the menu from the first question.
-Returning to the menu keeps the quiz record and its saved position.
+browse rows keep their one-line plain-text preview. **See answer** and **See full answer** independently reveal the quick answer or the full explanation and reference links at any point.
+
+Eligible questions show five shuffled choices. Select one, then tap **Proceed** to submit. A correct submission locks and highlights the choice in green with a checkmark. A miss displays **Incorrect** and moves the question to the back of the queue. The feedback stays until **Continue** or **Finish**. Each new attempt shuffles the choices. Open-ended cards allow **Continue** immediately. **Finish** becomes available as soon as every eligible question has been answered correctly, including sessions consisting entirely of optional cards.
+
+The quiz counter shows correct answers out of the eligible total. Previous-question navigation allows review without changing the active attempt. Returning to the menu saves the session.
 
 A copy icon beside the prompt copies the stored `question` value verbatim. For `JavascriptCode`, it
 copies the raw snippet; the action is available in both browse and quiz modes. The icon follows the
@@ -89,7 +82,7 @@ checked and unchecked icons, and its status persists across question navigation,
 future quizzes. Check status is keyed by the question category and prompt and is available to the
 quiz setup status filter; browse mode does not show the toggle.
 
-After the last question, show a completion state with a return-to-menu action and mark the history
+After the learner selects Finish, show a completion state with a return-to-menu action and mark the history
 record completed while preserving it and its latest question position.
 
 ## Browse questions
@@ -99,8 +92,7 @@ and search with a case-insensitive, accent-insensitive substring query over `que
 `shortAnswer`. The category selection and text query combine; an empty query shows all questions in
 the selected categories.
 
-Selecting a result opens the shared question view with the same collapsible answer and reference
-behavior. JavaScript code rows show the fixed prompt and a one-line code preview. Browse detail
+Selecting a result opens the shared question view. Eligible questions offer standalone practice, including **Try again** after a miss. Browse practice has no effect on quiz or daily progress. JavaScript code rows show the fixed prompt and a one-line code preview. Browse detail
 routes use the question's source catalog index. In this mode, the navigation action is **Return to
 list** instead of quiz controls. Returning to the list preserves its category and search filters.
 Browser history and mobile system back return to the list; a right swipe also returns from detail to
@@ -109,12 +101,11 @@ the list.
 ## Continue and history
 
 Persist every quiz record on the device in AsyncStorage with its creation time, selected categories,
-exact ordered question data, current position, and optional completion time. Continue always opens
+exact ordered question data, pending queue, submitted feedback and option order, current position, and optional completion time. Continue always opens
 the newest-created record. Starting a quiz appends a record, navigation updates that record's
-position, and completion marks it without deleting it. A valid snapshot saved by older versions is
+practice progress, and completion marks it without deleting it. A valid snapshot saved by older versions is
 migrated into history. Checked-question status is persisted separately in AsyncStorage. Answer-reveal
 state is not stored and starts collapsed after a question change or resume.
 
-The History page lists records newest first. Each row shows its creation time and current question
-position out of the total. Expanding a row shows every selected category as a badge. Opening a row
+The History page lists records newest first. Each row shows its creation time and correct count out of the eligible total or its completed status. Expanding a row shows every selected category as a badge. Opening a row
 loads that record at its saved question; it does not change which record Continue opens.

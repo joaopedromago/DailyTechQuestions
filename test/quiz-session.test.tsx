@@ -1,3 +1,4 @@
+import { submission } from './practice-fixtures';
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
@@ -18,8 +19,7 @@ const HISTORY_KEY = 'study-experience.quiz-history';
 const LEGACY_SESSION_KEY = 'study-experience.quiz-session';
 
 function SessionControls() {
-  const { isHydrated, history, session, startSession, setPosition, completeSession } =
-    useQuizSession();
+  const { isHydrated, history, session, startSession, answer, completeSession } = useQuizSession();
 
   return (
     <View>
@@ -35,7 +35,11 @@ function SessionControls() {
         accessibilityRole="button"
         accessibilityLabel="Advance"
         onPress={() => {
-          if (session) setPosition(session.id, 1);
+          if (session) {
+            const { turn } = session.practice;
+            answer(session.id, submission(session.questions[session.currentPosition], turn));
+            answer(session.id, { type: 'continue', turn });
+          }
         }}
       />
       <Pressable
@@ -135,6 +139,11 @@ describe('quiz history persistence', () => {
       expect(saved.history[1].questions).toEqual([questions[1], questions[2]]);
     });
 
+    await fireEvent.press(screen.getByRole('button', { name: 'Advance' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Complete latest' }));
+    expect(
+      JSON.parse(screen.getByTestId('latest-session').props.children).completedAt,
+    ).toBeUndefined();
     await fireEvent.press(screen.getByRole('button', { name: 'Advance' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Complete latest' }));
     await waitFor(async () => {

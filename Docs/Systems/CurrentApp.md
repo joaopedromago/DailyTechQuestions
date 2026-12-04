@@ -37,11 +37,11 @@ owns the checked-question set, and
 separately in AsyncStorage.
 
 `/daily` displays today's challenge, an opt-in native reminder toggle, and the streak calendar.
-`/daily/play` reuses the shared question view with sequential quick-answer review.
+`/daily/play` reuses the shared question view with the five-choice retry queue.
 `/daily/settings` edits the category selection and question count for new challenges.
 [`daily-study.tsx`](../../src/features/daily/daily-study.tsx) owns local date refresh and durable
 progress updates. [`daily-storage.ts`](../../src/features/daily/daily-storage.ts) stores the
-active question snapshot, completed local dates, challenge settings, and reminder preference
+active question snapshot and practice progress, completed local dates, challenge settings, and reminder preference
 separately from quiz history. Version 1 records load with all categories and a daily count of five.
 [`daily-reminders.native.ts`](../../src/features/daily/daily-reminders.native.ts)
 reconciles date-based notification requests with the device's pending queue using stable
@@ -73,6 +73,7 @@ has these fields:
 - `longAnswer`: the full answer.
 - `category`: the source category value.
 - `referenceUrls`: external reference links.
+- Optional `multipleChoice` contains a correct answer and four distinct distractors.
 
 The current category values are `Node`, `NestJS`, `Python`, `Typescript`, `Javascript`, `React`,
 `ComputerScience`, `AI`, `SystemDesign`, `Backend`, and `JavascriptCode`.
@@ -95,5 +96,5 @@ The catalog is local and read-only. Browse filters and answer-disclosure state a
 history and checked-question status persist separately on the device; check keys combine the question
 category and prompt. Quiz setup can include all questions, only checked questions, or only unchecked
 questions after applying category selection. Answer disclosure resets on each question change or
-resume. A valid legacy quiz snapshot migrates into history. Malformed stored records are discarded,
+resume. The shared practice reducer owns the pending question indices, active feedback, and attempt number. Quiz history v2 and daily storage v3 persist this state. Legacy unfinished quizzes match their snapshots to the catalog by category and prompt. Older daily challenges retain eligible questions and fill vacancies from eligible categories where possible. Previously reviewed positions grant no correctness credit. Completed dates and quiz timestamps survive migration. Malformed stored records are discarded,
 and Continue is unavailable when history is empty.

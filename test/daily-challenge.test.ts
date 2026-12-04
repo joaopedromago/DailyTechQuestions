@@ -1,3 +1,4 @@
+import { submission } from './practice-fixtures';
 import {
   areDailySettingsValid,
   buildCalendarMonth,
@@ -13,31 +14,41 @@ import {
   type DailyStudyData,
 } from '@/features/daily/daily-challenge';
 
+function solve(data: DailyStudyData, day: string) {
+  const { practice, questions } = data.session!;
+  const answered = reviewDailyQuestion(
+    data,
+    day,
+    submission(questions[practice.pending[0]], practice.turn),
+  );
+  return reviewDailyQuestion(answered, day, {
+    type: answered.session!.practice.pending.length ? 'continue' : 'finish',
+    turn: practice.turn,
+  });
+}
+
 function finish(data: DailyStudyData, day: string) {
   let result = startDailySession(data, day);
-  for (let index = 0; index < 5; index += 1) {
-    result = reviewDailyQuestion(result, day, index);
-  }
+  while (getDailySession(result, day)) result = solve(result, day);
   return result;
 }
 
-it('keeps one ordered sample of five distinct questions and rejects out-of-order advancement', () => {
+it('samples distinct eligible questions, rejects stale actions, and starts fresh the next day', () => {
   const day = '2026-11-23';
   const started = startDailySession(EMPTY_DAILY_STUDY, day);
   const session = getDailySession(started, day)!;
   expect(session.questions).toHaveLength(5);
-  expect(new Set(session.questions.map((item) => item.category + ':' + item.question)).size).toBe(
-    5,
-  );
+  expect(session.questions.every((q) => q.multipleChoice)).toBe(true);
+  expect(new Set(session.questions.map((q) => q.question)).size).toBe(5);
   expect(startDailySession(started, day)).toBe(started);
-  expect(reviewDailyQuestion(started, day, 2)).toBe(started);
-  const resumed = reviewDailyQuestion(started, day, 0);
-  expect(getDailySession(resumed, day)).toEqual({ ...session, reviewedCount: 1 });
-  expect(reviewDailyQuestion(resumed, day, 0)).toBe(resumed);
-
-  const following = '2026-11-24';
-  expect(getDailySession(resumed, following)).toBeNull();
-  expect(getDailySession(startDailySession(resumed, following), following)?.reviewedCount).toBe(0);
+  expect(reviewDailyQuestion(started, day, { type: 'finish', turn: 0 })).toBe(started);
+  const resumed = solve(started, day);
+  expect(resumed.session?.practice.pending).toEqual([1, 2, 3, 4]);
+  expect(reviewDailyQuestion(resumed, day, { type: 'continue', turn: 0 })).toBe(resumed);
+  expect(getDailySession(resumed, '2026-11-24')).toBeNull();
+  expect(areDailySettingsValid({ selectedCategories: ['SystemDesign'], questionCount: 1 })).toBe(
+    false,
+  );
 });
 
 it('earns one credit per finished day and freezes across an unlimited gap', () => {
@@ -64,17 +75,17 @@ it('earns one credit per finished day and freezes across an unlimited gap', () =
 it('uses saved category and count choices for new challenges and preserves an active challenge', () => {
   const today = '2026-11-23';
   const tomorrow = '2026-11-24';
-  const active = reviewDailyQuestion(startDailySession(EMPTY_DAILY_STUDY, today), today, 0);
+  const active = solve(startDailySession(EMPTY_DAILY_STUDY, today), today);
   const configured = {
     ...active,
     settings: { selectedCategories: ['Python'], questionCount: 1 },
   };
   expect(startDailySession(configured, today)).toBe(configured);
-  expect(reviewDailyQuestion(configured, today, 1).session?.reviewedCount).toBe(2);
+  expect(solve(configured, today).session?.practice.pending).toHaveLength(3);
 
   const next = startDailySession(configured, tomorrow);
   expect(next.session?.questions.map(({ category }) => category)).toEqual(['Python']);
-  expect(reviewDailyQuestion(next, tomorrow, 0).completedDays).toEqual([tomorrow]);
+  expect(solve(next, tomorrow).completedDays).toEqual([tomorrow]);
 });
 
 it('requires at least one catalog category and a whole count within the selection', () => {

@@ -60,7 +60,11 @@ function DailySettingsForm({ settings }: { settings: DailyChallengeSettings }) {
           >
             {'Enter a whole number from 1 to ' + limit + '.'}
           </Text>
-        ) : null}
+        ) : (
+          <Text className="text-sm text-muted-foreground">
+            Choose a category with five-choice questions.
+          </Text>
+        )}
       </Box>
       <Box className="gap-2">
         <Box className="flex-row items-center justify-between gap-3">
@@ -95,11 +99,6 @@ function DailySettingsForm({ settings }: { settings: DailyChallengeSettings }) {
             />
           );
         })}
-        {selectedCategories.length === 0 ? (
-          <Text role="alert" className="text-sm text-destructive">
-            Select at least one category.
-          </Text>
-        ) : null}
       </Box>
       {saveFailed ? (
         <Text role="alert" className="text-sm text-destructive">

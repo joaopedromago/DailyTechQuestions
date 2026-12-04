@@ -21,8 +21,10 @@ JSON array; preserve its existing order and do not add unrelated application cod
 
 ## Record conventions
 
-- Keep exactly these keys in this order: `question`, `shortAnswer`, `longAnswer`, `category`,
-  `referenceUrls`.
+- Keep these required keys in this order: `question`, `shortAnswer`, `longAnswer`, `category`,
+  `referenceUrls`. Append optional `multipleChoice` for prompts with one unambiguous answer. Store
+  `correct` and four `distractors` as five distinct, short, parallel alternatives. Use plausible
+  misconceptions specific to the prompt. Omit the field for open-ended discussion or competing valid approaches.
 - Use `Javascript`, `Typescript`, `React`, `Node`, `NestJS`, `Python`, `AI`, `ComputerScience`,
   `SystemDesign`, `Backend`, or `JavascriptCode` for `category`. For mixed topics, choose the
   primary subject of the question.
@@ -44,7 +46,7 @@ JSON array; preserve its existing order and do not add unrelated application cod
   source provides no suitable reference; do not put labels or citations in place of URLs.
   `JavascriptCode` records must use `[]`.
 - Preserve existing record order and place a new question near related prompts. JavaScript and
-  TypeScript questions share a source page and may be interleaved. Do not add IDs, extra fields,
+  TypeScript questions share a source page and may be interleaved. Do not add IDs, other fields,
   comments, or a wrapper object.
 
 ## Validate

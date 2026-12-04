@@ -1,3 +1,11 @@
+import {
+  newPractice,
+  updatePractice,
+  currentIndex,
+  practiceScore,
+  type Practice,
+  type PracticeAction,
+} from '@/features/questions/practice';
 import React, {
   createContext,
   useCallback,
@@ -19,6 +27,7 @@ export type QuizHistoryEntry = {
   selectedCategories: string[];
   questions: Question[];
   currentPosition: number;
+  practice: Practice;
 };
 
 type SessionState = {
@@ -30,7 +39,7 @@ type SessionState = {
 type SessionAction =
   | { type: 'hydrate'; history: QuizHistoryEntry[] }
   | { type: 'start'; session: QuizHistoryEntry }
-  | { type: 'position'; sessionId: string; position: number }
+  | { type: 'practice'; sessionId: string; action: PracticeAction }
   | { type: 'complete'; sessionId: string; completedAt: string };
 
 function reducer(state: SessionState, action: SessionAction): SessionState {
@@ -39,23 +48,21 @@ function reducer(state: SessionState, action: SessionAction): SessionState {
       return { isHydrated: true, history: action.history, shouldPersist: false };
     case 'start':
       return { ...state, history: [...state.history, action.session], shouldPersist: true };
-    case 'position': {
-      const index = state.history.findIndex(({ id }) => id === action.sessionId);
-      if (
-        index < 0 ||
-        action.position < 0 ||
-        action.position >= state.history[index].questions.length
-      ) {
-        return state;
-      }
-
+    case 'practice': {
+      const index = state.history.findIndex((entry) => entry.id === action.sessionId);
+      const entry = state.history[index];
+      if (!entry || entry.completedAt) return state;
+      const practice = updatePractice(entry.questions, entry.practice, action.action);
+      if (practice === entry.practice) return state;
       const history = [...state.history];
-      history[index] = { ...history[index], currentPosition: action.position };
+      history[index] = { ...entry, practice, currentPosition: currentIndex(practice) };
       return { ...state, history, shouldPersist: true };
     }
     case 'complete': {
       const index = state.history.findIndex(({ id }) => id === action.sessionId);
-      if (index < 0) return state;
+      const entry = state.history[index];
+      if (!entry || entry.completedAt || !practiceScore(entry.questions, entry.practice).canFinish)
+        return state;
 
       const history = [...state.history];
       history[index] = { ...history[index], completedAt: action.completedAt };
@@ -68,7 +75,7 @@ type QuizSessionContextValue = Pick<SessionState, 'isHydrated' | 'history'> & {
   session: QuizHistoryEntry | null;
   persistenceError: boolean;
   startSession: (categories: string[], questions: Question[]) => string;
-  setPosition: (sessionId: string, position: number) => void;
+  answer: (sessionId: string, action: PracticeAction) => void;
   completeSession: (sessionId: string) => void;
 };
 
@@ -130,13 +137,14 @@ export function QuizSessionProvider({ children }: { children: React.ReactNode })
       selectedCategories: [...categories],
       questions,
       currentPosition: 0,
+      practice: newPractice(questions),
     };
     dispatch({ type: 'start', session });
     return session.id;
   }, []);
 
-  const setPosition = useCallback((sessionId: string, position: number) => {
-    dispatch({ type: 'position', sessionId, position });
+  const answer = useCallback((sessionId: string, action: PracticeAction) => {
+    dispatch({ type: 'practice', sessionId, action });
   }, []);
 
   const completeSession = useCallback((sessionId: string) => {
@@ -153,7 +161,7 @@ export function QuizSessionProvider({ children }: { children: React.ReactNode })
         session,
         persistenceError,
         startSession,
-        setPosition,
+        answer,
         completeSession,
       }}
     >

@@ -163,8 +163,18 @@ def validate(records: object, *, require_all_categories: bool = True) -> list[st
         if not isinstance(record, dict):
             errors.append(f"{label} must be an object.")
             continue
-        if tuple(record.keys()) != KEY_ORDER:
-            errors.append(f"{label} keys must be exactly {', '.join(KEY_ORDER)} in that order.")
+        if tuple(record) not in (KEY_ORDER, (*KEY_ORDER, "multipleChoice")):
+            errors.append(f"{label} must use the ordered question fields with optional multipleChoice last.")
+        if "multipleChoice" in record:
+            choice = record["multipleChoice"]
+            if not isinstance(choice, dict) or set(choice) != {"correct", "distractors"} or not isinstance(choice["distractors"], list) or len(choice["distractors"]) != 4:
+                errors.append(f"{label}.multipleChoice requires one correct answer and four distractors.")
+            else:
+                options = [choice["correct"], *choice["distractors"]]
+                if any(not isinstance(item, str) or not item.strip() or item != item.strip() or len(item.splitlines()) != 1 for item in options):
+                    errors.append(f"{label}.multipleChoice options must be trimmed, nonempty single-line strings.")
+                elif len({" ".join(item.casefold().split()) for item in options}) != 5:
+                    errors.append(f"{label}.multipleChoice options must be distinct.")
 
         category = record.get("category")
         for key in KEY_ORDER[:3]:

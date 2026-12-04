@@ -1,3 +1,5 @@
+import { ChoicePractice } from './choice-practice';
+import type { Submission } from './practice';
 import { ExternalLink } from '@/components/external-link';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { Box } from '@/components/ui/box';
@@ -29,9 +31,9 @@ type QuestionDetailViewProps = {
   disclosureKey: string | number;
   mode: 'browse' | 'quiz' | 'daily';
   positionLabel?: string;
-  canGoPrevious?: boolean;
-  canGoNext?: boolean;
-  isLastQuestion?: boolean;
+  feedback?: Submission | null;
+  onSubmit?: (submission: Submission) => void;
+  reviewing?: boolean;
   isAdvancing?: boolean;
   progressSaveError?: boolean;
   onPrevious?: () => void;
@@ -60,9 +62,9 @@ export function QuestionDetailView({
   disclosureKey,
   mode,
   positionLabel,
-  canGoPrevious = false,
-  canGoNext = false,
-  isLastQuestion = false,
+  feedback,
+  onSubmit,
+  reviewing = false,
   isAdvancing = false,
   progressSaveError = false,
   onPrevious,
@@ -79,7 +81,6 @@ export function QuestionDetailView({
   const shortAnswerVisible = disclosureMatches && revealState.shortAnswerVisible;
   const fullAnswerVisible = disclosureMatches && revealState.fullAnswerVisible;
   const colorScheme = useColorScheme();
-  const disclosureIconColor = colorScheme === 'dark' ? '#000000' : '#ffffff';
   const webColorScheme =
     Platform.OS === 'web' && typeof document !== 'undefined'
       ? document.documentElement.dataset.theme
@@ -100,14 +101,6 @@ export function QuestionDetailView({
   const canToggleQuestionCheck = areQuestionChecksHydrated && !questionChecksLoadError;
   const [copyFailure, setCopyFailure] = useState<{ disclosureKey: string | number } | null>(null);
   const copyFailed = copyFailure !== null && Object.is(copyFailure.disclosureKey, disclosureKey);
-
-  const toggleAnswer = () => {
-    setRevealState(
-      shortAnswerVisible
-        ? { disclosureKey, shortAnswerVisible: false, fullAnswerVisible: false }
-        : { disclosureKey, shortAnswerVisible: true, fullAnswerVisible: false },
-    );
-  };
 
   const copyQuestion = async () => {
     try {
@@ -282,98 +275,84 @@ export function QuestionDetailView({
             ) : null}
           </Box>
 
-          <Button
-            accessibilityLabel={shortAnswerVisible ? 'Hide answer' : 'See answer'}
-            accessibilityState={{ expanded: shortAnswerVisible }}
-            className="self-start"
-            onPress={toggleAnswer}
-          >
-            <MaterialIcons
-              accessible={false}
-              color={disclosureIconColor}
-              name={shortAnswerVisible ? 'expand-less' : 'expand-more'}
-              size={20}
-              testID="answer-disclosure-icon"
+          {question.multipleChoice && !reviewing ? (
+            <ChoicePractice
+              key={disclosureKey}
+              choices={question.multipleChoice}
+              standalone={mode === 'browse'}
+              dark={effectiveColorScheme === 'dark'}
+              busy={isAdvancing}
+              feedback={feedback}
+              onSubmit={onSubmit}
+              onNext={onNext}
+              onFinish={onFinish}
             />
-            <ButtonText>{shortAnswerVisible ? 'Hide answer' : 'See answer'}</ButtonText>
-          </Button>
-
+          ) : null}
+          <Box className="flex-row flex-wrap gap-2">
+            <Button
+              variant="outline"
+              accessibilityLabel={shortAnswerVisible ? 'Hide answer' : 'See answer'}
+              accessibilityState={{ expanded: shortAnswerVisible }}
+              onPress={() =>
+                setRevealState({
+                  disclosureKey,
+                  shortAnswerVisible: !shortAnswerVisible,
+                  fullAnswerVisible,
+                })
+              }
+            >
+              <ButtonText>{shortAnswerVisible ? 'Hide answer' : 'See answer'}</ButtonText>
+            </Button>
+            <Button
+              variant="outline"
+              accessibilityLabel={fullAnswerVisible ? 'Hide full answer' : 'See full answer'}
+              accessibilityState={{ expanded: fullAnswerVisible }}
+              onPress={() =>
+                setRevealState({
+                  disclosureKey,
+                  shortAnswerVisible,
+                  fullAnswerVisible: !fullAnswerVisible,
+                })
+              }
+            >
+              <ButtonText>{fullAnswerVisible ? 'Hide full answer' : 'See full answer'}</ButtonText>
+            </Button>
+          </Box>
           {shortAnswerVisible ? (
-            <Box className="gap-3 rounded-lg border border-border bg-card p-4">
-              <Text className="text-sm font-medium text-muted-foreground">
-                Category: {getCategoryLabel(question.category)}
-              </Text>
+            <Box className="gap-2 rounded-xl bg-card p-4">
               <Text className="text-lg font-semibold text-foreground">Quick answer</Text>
               <Text className="text-base leading-6 text-foreground">{question.shortAnswer}</Text>
-              {!fullAnswerVisible ? (
-                <Button
-                  accessibilityLabel="See full answer"
-                  className="self-start"
-                  variant="outline"
-                  onPress={() =>
-                    setRevealState({
-                      disclosureKey,
-                      shortAnswerVisible: true,
-                      fullAnswerVisible: true,
-                    })
-                  }
-                >
-                  <ButtonText>See full answer</ButtonText>
-                </Button>
-              ) : (
-                <Box className="gap-3 border-t border-border pt-3">
-                  <Text className="text-lg font-semibold text-foreground">Full answer</Text>
-                  <Text className="text-base leading-6 text-foreground">{question.longAnswer}</Text>
-                  {question.referenceUrls.length > 0 ? (
-                    <Box className="gap-2">
-                      <Text className="font-semibold text-foreground">References</Text>
-                      {question.referenceUrls.map((url) => (
-                        <ExternalLink key={url} href={url as Href & string}>
-                          <Text className="text-primary underline">{url}</Text>
-                        </ExternalLink>
-                      ))}
-                    </Box>
-                  ) : null}
-                </Box>
-              )}
             </Box>
           ) : null}
-
-          {mode === 'quiz' ? (
-            <Box className="gap-3">
-              <Box className="flex-row justify-between gap-3">
-                <Button
-                  accessibilityLabel="Previous question"
-                  className="flex-1"
-                  isDisabled={!canGoPrevious}
-                  variant="outline"
-                  onPress={onPrevious}
-                >
-                  <ButtonText>Previous</ButtonText>
-                </Button>
-                <Button
-                  accessibilityLabel="Next question"
-                  className="flex-1"
-                  isDisabled={!canGoNext}
-                  variant="outline"
-                  onPress={onNext}
-                >
-                  <ButtonText>Next</ButtonText>
-                </Button>
-              </Box>
-              {fullAnswerVisible ? (
-                <Button
-                  accessibilityLabel={isLastQuestion ? 'Finish Quiz' : 'Next Question'}
-                  onPress={isLastQuestion ? onFinish : onNext}
-                >
-                  <ButtonText>{isLastQuestion ? 'Finish Quiz' : 'Next Question'}</ButtonText>
-                </Button>
+          {fullAnswerVisible ? (
+            <Box className="gap-2 rounded-xl bg-card p-4">
+              <Text className="text-lg font-semibold text-foreground">Full answer</Text>
+              <Text className="text-base leading-6 text-foreground">{question.longAnswer}</Text>
+              {question.referenceUrls.length > 0 ? (
+                <Box className="gap-2">
+                  <Text className="font-semibold text-foreground">References</Text>
+                  {question.referenceUrls.map((url) => (
+                    <ExternalLink key={url} href={url as Href & string}>
+                      <Text className="text-primary underline">{url}</Text>
+                    </ExternalLink>
+                  ))}
+                </Box>
               ) : null}
             </Box>
           ) : null}
-          {mode === 'daily' && shortAnswerVisible ? (
-            <Button isDisabled={isAdvancing} onPress={isLastQuestion ? onFinish : onNext}>
-              <ButtonText>{isLastQuestion ? 'Finish' : 'Next'}</ButtonText>
+          {onPrevious ? (
+            <Button variant="ghost" onPress={onPrevious}>
+              <ButtonText>Previous</ButtonText>
+            </Button>
+          ) : null}
+          {(!question.multipleChoice || reviewing) && onNext ? (
+            <Button variant={onFinish ? 'outline' : 'default'} onPress={onNext}>
+              <ButtonText>Continue</ButtonText>
+            </Button>
+          ) : null}
+          {(!question.multipleChoice || reviewing) && onFinish ? (
+            <Button onPress={onFinish}>
+              <ButtonText>Finish</ButtonText>
             </Button>
           ) : null}
         </ScrollView>

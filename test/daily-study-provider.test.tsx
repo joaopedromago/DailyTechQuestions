@@ -1,3 +1,4 @@
+import { submission } from './practice-fixtures';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
@@ -48,24 +49,40 @@ it('shows only durably saved progress and can retry failed writes without awardi
   await act(async () => {
     expect(await result.current.start(day)).toBe(true);
   });
-  expect(result.current.data.session?.reviewedCount).toBe(0);
+  expect(result.current.data.session?.practice.turn).toBe(0);
   for (let position = 0; position < 4; position += 1) {
     await act(async () => {
-      expect(await result.current.review(day, position)).toBe(true);
+      expect(
+        await result.current.review(
+          day,
+          submission(result.current.data.session!.questions[position], position),
+        ),
+      ).toBe(true);
+      expect(await result.current.review(day, { type: 'continue', turn: position })).toBe(true);
     });
   }
 
+  await act(async () => {
+    expect(
+      await result.current.review(day, submission(result.current.data.session!.questions[4], 4)),
+    ).toBe(true);
+  });
   save.mockRejectedValueOnce(new Error('write failed'));
   await act(async () => {
-    expect(await result.current.review(day, 4)).toBe(false);
+    expect(await result.current.review(day, { type: 'finish', turn: 4 })).toBe(false);
   });
   expect(result.current.saveError).toBe(true);
-  expect(result.current.data.session?.reviewedCount).toBe(4);
+  expect(result.current.data.session?.practice.turn).toBe(4);
   expect(result.current.data.completedDays).toEqual([]);
 
   await act(async () => {
     const review = result.current.review;
-    expect(await Promise.all([review(day, 4), review(day, 4)])).toEqual([true, false]);
+    expect(
+      await Promise.all([
+        review(day, { type: 'finish', turn: 4 }),
+        review(day, { type: 'finish', turn: 4 }),
+      ]),
+    ).toEqual([true, false]);
   });
   expect(result.current.saveError).toBe(false);
   expect(result.current.data.completedDays).toEqual([day]);
@@ -79,10 +96,10 @@ it('refreshes at midnight while open and rejects actions for the expired challen
   });
   expect(result.current.today).toBe(tomorrow);
   await act(async () => {
-    expect(await result.current.review(day, 0)).toBe(false);
+    expect(await result.current.review(day, { type: 'continue', turn: 0 })).toBe(false);
     expect(await result.current.start(tomorrow)).toBe(true);
   });
-  expect(result.current.data.session).toMatchObject({ day: tomorrow, reviewedCount: 0 });
+  expect(result.current.data.session).toMatchObject({ day: tomorrow, practice: { turn: 0 } });
 });
 
 it('opens on the current date after spending midnight closed', async () => {
@@ -93,5 +110,5 @@ it('opens on the current date after spending midnight closed', async () => {
   await act(async () => {
     expect(await result.current.start(tomorrow)).toBe(true);
   });
-  expect(result.current.data.session).toMatchObject({ day: tomorrow, reviewedCount: 0 });
+  expect(result.current.data.session).toMatchObject({ day: tomorrow, practice: { turn: 0 } });
 });

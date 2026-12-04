@@ -1,3 +1,4 @@
+import { practiceScore } from '@/features/questions/practice';
 import { router, useLocalSearchParams, usePreventRemove, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { BackHandler, Platform } from 'react-native';
@@ -16,18 +17,25 @@ export default function QuizPlayScreen() {
     persistenceError,
     history,
     session: latestSession,
-    setPosition,
+    answer,
     completeSession,
   } = useQuizSession();
   const session = quizId ? (history.find((item) => item.id === quizId) ?? null) : latestSession;
   const sessionId = session?.id;
   const [isReturning, setIsReturning] = useState(false);
-  const isComplete = completed === 'true';
-  const currentPosition = session?.currentPosition ?? 0;
+  const isComplete = completed === 'true' && !!session?.completedAt;
+  const [preview, setPreview] = useState<number | null>(null);
+  const cursor =
+    preview ??
+    (session?.completedAt ? session.currentPosition : session?.practice.previous.length) ??
+    0;
+  const currentPosition = session?.completedAt
+    ? cursor
+    : (session?.practice.previous[cursor] ?? session?.currentPosition ?? 0);
   const preventRemove =
-    Platform.OS === 'ios' && !isComplete && !isReturning && Boolean(session) && currentPosition > 0;
+    Platform.OS === 'ios' && !isComplete && !isReturning && Boolean(session) && cursor > 0;
   const disableRemovalPrevention = usePreventRemove(preventRemove, () => {
-    if (sessionId && currentPosition > 0) setPosition(sessionId, currentPosition - 1);
+    if (sessionId && cursor > 0) setPreview(cursor - 1);
   });
 
   const returnToMenu = () => {
@@ -50,8 +58,8 @@ export default function QuizPlayScreen() {
         router.replace('/');
         return true;
       }
-      if (currentPosition > 0) {
-        setPosition(session.id, currentPosition - 1);
+      if (cursor > 0) {
+        setPreview(cursor - 1);
         return true;
       }
 
@@ -60,7 +68,7 @@ export default function QuizPlayScreen() {
     });
 
     return () => subscription.remove();
-  }, [currentPosition, isComplete, session, setPosition]);
+  }, [cursor, isComplete, session]);
 
   if (!isHydrated) {
     return (
@@ -76,9 +84,7 @@ export default function QuizPlayScreen() {
         <Text role="heading" className="text-3xl font-bold text-foreground">
           Quiz complete
         </Text>
-        <Text className="text-base text-muted-foreground">
-          You have reached the end of this quiz.
-        </Text>
+        <Text className="text-base text-muted-foreground">You’ve finished this quiz.</Text>
         {persistenceError ? (
           <Text accessibilityRole="alert" className="text-sm text-destructive">
             Completed quiz history could not be saved.
@@ -104,9 +110,17 @@ export default function QuizPlayScreen() {
     );
   }
 
-  const question = session.questions[currentPosition];
-  const isLastQuestion = currentPosition === session.questions.length - 1;
-
+  const { practice } = session;
+  const { turn, feedback } = practice;
+  const active = session.questions[session.currentPosition];
+  const score = practiceScore(session.questions, practice);
+  const reviewing = !!session.completedAt || cursor < practice.previous.length;
+  const key = session.id + '-' + turn;
+  const back = cursor > 0 ? () => setPreview(cursor - 1) : undefined;
+  const canContinue = feedback
+    ? practice.pending.length > 0
+    : !active.multipleChoice && practice.pending.length > 1;
+  const progressLabel = score.correct + ' of ' + score.total + ' correct';
   return (
     <>
       {persistenceError ? (
@@ -116,28 +130,60 @@ export default function QuizPlayScreen() {
           </Text>
         </Box>
       ) : null}
-      <QuestionDetailView
-        key={session.id + '-' + currentPosition}
-        canGoNext={!isLastQuestion}
-        canGoPrevious={currentPosition > 0}
-        disclosureKey={session.id + '-' + currentPosition}
-        isLastQuestion={isLastQuestion}
-        mode="quiz"
-        positionLabel={'Question ' + (currentPosition + 1) + ' of ' + session.questions.length}
-        question={question}
-        onFinish={() => {
-          completeSession(session.id);
-          router.setParams({ completed: 'true' });
-        }}
-        onNext={() => {
-          if (!isLastQuestion) setPosition(session.id, currentPosition + 1);
-        }}
-        onPrevious={() => {
-          if (currentPosition > 0) setPosition(session.id, currentPosition - 1);
-          else router.replace('/');
-        }}
-        onReturn={returnToMenu}
-      />
+      {!session.completedAt ? (
+        <Box style={{ flex: 1, display: reviewing ? 'none' : 'flex' }} aria-hidden={reviewing}>
+          <QuestionDetailView
+            key={key}
+            disclosureKey={key}
+            mode="quiz"
+            question={active}
+            feedback={feedback}
+            positionLabel={progressLabel}
+            onSubmit={(submission) => answer(session.id, { type: 'submit', submission, turn })}
+            onFinish={
+              score.canFinish
+                ? () => {
+                    completeSession(session.id);
+                    router.setParams({ completed: 'true' });
+                  }
+                : undefined
+            }
+            onNext={
+              canContinue
+                ? () => {
+                    setPreview(null);
+                    answer(session.id, { type: 'continue', turn });
+                  }
+                : undefined
+            }
+            onPrevious={back}
+            onReturn={returnToMenu}
+          />
+        </Box>
+      ) : null}
+      {reviewing ? (
+        <QuestionDetailView
+          key={'review-' + session.id + '-' + cursor}
+          disclosureKey={cursor}
+          mode="quiz"
+          reviewing
+          question={session.questions[currentPosition]}
+          positionLabel={
+            session.completedAt
+              ? 'Question ' + (currentPosition + 1) + ' of ' + session.questions.length
+              : progressLabel
+          }
+          onPrevious={back}
+          onNext={
+            session.completedAt
+              ? cursor + 1 < session.questions.length
+                ? () => setPreview(cursor + 1)
+                : undefined
+              : () => setPreview(cursor + 1 === practice.previous.length ? null : cursor + 1)
+          }
+          onReturn={returnToMenu}
+        />
+      ) : null}
     </>
   );
 }

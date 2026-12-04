@@ -1,3 +1,4 @@
+import { practiceScore } from '@/features/questions/practice';
 import { router, type Href } from 'expo-router';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { useMemo, useState } from 'react';
@@ -24,8 +25,10 @@ function HistoryCard({ entry }: { entry: QuizHistoryEntry }) {
       : undefined;
   const isDark = explicitWebTheme ? explicitWebTheme === 'dark' : colorScheme === 'dark';
   const createdAt = formatCreatedAt(entry.createdAt);
-  const questionProgress =
-    'Questions ' + (entry.currentPosition + 1) + '/' + entry.questions.length;
+  const score = practiceScore(entry.questions, entry.practice);
+  const questionProgress = entry.completedAt
+    ? 'Completed'
+    : score.correct + ' of ' + score.total + ' correct';
 
   return (
     <Box className="rounded-xl border border-border bg-background p-3">

@@ -1,3 +1,10 @@
+import {
+  newPractice,
+  updatePractice,
+  practiceScore,
+  type Practice,
+  type PracticeAction,
+} from '@/features/questions/practice';
 import { questionCategories, questions, type Question } from '@/data/questions';
 import { createQuizQuestions } from '@/features/quiz/quiz-utils';
 
@@ -16,7 +23,7 @@ export const DEFAULT_DAILY_SETTINGS: DailyChallengeSettings = {
 export type DailySession = {
   day: string;
   questions: Question[];
-  reviewedCount: number;
+  practice: Practice;
 };
 
 export type DailyStudyData = {
@@ -35,7 +42,7 @@ export const EMPTY_DAILY_STUDY: DailyStudyData = {
 
 export function getDailyQuestionLimit(categories: readonly string[]) {
   const selected = new Set(categories);
-  return questions.filter(({ category }) => selected.has(category)).length;
+  return questions.filter((q) => q.multipleChoice && selected.has(q.category)).length;
 }
 
 export function areDailySettingsValid({
@@ -82,30 +89,25 @@ export function startDailySession(data: DailyStudyData, day: string): DailyStudy
   if (data.completedDays.includes(day) || getDailySession(data, day)) return data;
 
   const { selectedCategories, questionCount } = data.settings;
-  const questions = createQuizQuestions(selectedCategories, questionCount);
-
-  return { ...data, session: { day, questions, reviewedCount: 0 } };
+  const questions = createQuizQuestions(selectedCategories, questionCount, { choicesOnly: true });
+  if (!questions.length) return data;
+  return { ...data, session: { day, questions, practice: newPractice(questions) } };
 }
 
 export function reviewDailyQuestion(
   data: DailyStudyData,
   day: string,
-  position: number,
+  action: PracticeAction | { type: 'finish'; turn: number },
 ): DailyStudyData {
   const session = getDailySession(data, day);
-  if (!session || session.reviewedCount !== position || data.completedDays.includes(day)) {
+  if (!session || data.completedDays.includes(day) || action.turn !== session.practice.turn)
     return data;
+  if (action.type === 'finish') {
+    if (!practiceScore(session.questions, session.practice).canFinish) return data;
+    return { ...data, session: null, completedDays: [...data.completedDays, day].sort() };
   }
-
-  const reviewedCount = position + 1;
-  if (reviewedCount === session.questions.length) {
-    return {
-      ...data,
-      session: null,
-      completedDays: [...data.completedDays, day].sort(),
-    };
-  }
-  return { ...data, session: { ...session, reviewedCount } };
+  const practice = updatePractice(session.questions, session.practice, action);
+  return practice === session.practice ? data : { ...data, session: { ...session, practice } };
 }
 
 export function buildCalendarMonth(year: number, month: number) {

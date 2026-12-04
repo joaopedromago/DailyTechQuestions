@@ -5,6 +5,7 @@ import {
 } from '@/features/questions/question-check-utils';
 
 type QuestionSelectionOptions = {
+  choicesOnly?: boolean;
   checkFilter?: QuestionCheckFilter;
   checkedQuestionKeys?: ReadonlySet<string>;
 };
@@ -14,6 +15,7 @@ const EMPTY_CHECKED_QUESTION_KEYS: ReadonlySet<string> = new Set();
 export function getQuestionsForCategories(
   selectedCategories: readonly string[],
   {
+    choicesOnly = false,
     checkFilter = 'all',
     checkedQuestionKeys = EMPTY_CHECKED_QUESTION_KEYS,
   }: QuestionSelectionOptions = {},
@@ -23,6 +25,7 @@ export function getQuestionsForCategories(
     .filter(
       (question) =>
         selected.has(question.category) &&
+        (!choicesOnly || !!question.multipleChoice) &&
         matchesQuestionCheckFilter(question, checkFilter, checkedQuestionKeys),
     )
     .map((question) => ({ ...question, referenceUrls: [...question.referenceUrls] }));

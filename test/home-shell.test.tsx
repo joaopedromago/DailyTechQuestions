@@ -1,3 +1,5 @@
+import { newPractice, updatePractice } from '@/features/questions/practice';
+import { submission } from './practice-fixtures';
 import React from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { router, useLocalSearchParams, usePreventRemove } from 'expo-router';
@@ -192,7 +194,7 @@ const mockUseQuestionChecks = jest.mocked(useQuestionChecks);
 const mockUseLocalSearchParams = jest.mocked(useLocalSearchParams);
 const mockUsePreventRemove = jest.mocked(usePreventRemove);
 const startSession = jest.fn();
-const setPosition = jest.fn();
+const answer = jest.fn();
 const completeSession = jest.fn();
 const disableRemovalPrevention = jest.fn();
 const mockCheckedQuestionKeys = new Set<string>();
@@ -204,6 +206,7 @@ const mockToggleQuestion = jest.fn((question: Pick<Question, 'category' | 'quest
 
 function makeHistoryEntry(overrides: Partial<QuizHistoryEntry> = {}): QuizHistoryEntry {
   return {
+    practice: newPractice(overrides.questions ?? [questions[0]], overrides.currentPosition),
     id: 'quiz-test',
     createdAt: '2026-10-27T10:00:00.000Z',
     selectedCategories: ['AI'],
@@ -220,7 +223,7 @@ function setMockHistory(history: QuizHistoryEntry[]) {
     session: history[history.length - 1] ?? null,
     persistenceError: false,
     startSession,
-    setPosition,
+    answer,
     completeSession,
   });
 }
@@ -418,8 +421,8 @@ describe('study screens', () => {
     setMockHistory([older, newer]);
     const view = await render(<QuizHistoryScreen />);
 
-    expect(view.getByText('Questions 1/1')).toBeTruthy();
-    expect(view.getByText('Questions 1/2')).toBeTruthy();
+    expect(view.getByText('0 of 1 correct')).toBeTruthy();
+    expect(view.getByText('0 of 2 correct')).toBeTruthy();
     await fireEvent.press(view.getAllByRole('button', { name: /Show categories/ })[0]);
     expect(view.getByText('JavaScript Code')).toBeTruthy();
 
@@ -430,101 +433,37 @@ describe('study screens', () => {
     expect(router.push).toHaveBeenCalledWith('/quiz/play?quizId=quiz-older');
   });
 
-  it('reveals answers progressively and gates the quiz CTA on the full answer', async () => {
-    const question = {
-      question: 'Example question?',
-      shortAnswer: 'Quick response.',
-      longAnswer: 'Full response.',
-      category: 'AI',
-      referenceUrls: ['https://example.com/reference'],
-    };
-    const onNext = jest.fn();
+  it('opens either explanation independently and lets standalone learners retry', async () => {
+    const question = questions[0];
+    const choices = question.multipleChoice!;
     const view = await render(
       <QuestionDetailView
-        canGoNext
-        canGoPrevious
         disclosureKey={0}
-        mode="quiz"
+        mode="browse"
         question={question}
-        onFinish={jest.fn()}
-        onNext={onNext}
-        onPrevious={jest.fn()}
         onReturn={jest.fn()}
       />,
     );
-
-    expect(view.queryByText('Quick response.')).toBeNull();
-    expect(view.queryByRole('button', { name: 'Next Question' })).toBeNull();
-    expect(view.getByRole('button', { name: 'See answer' }).props.accessibilityState).toMatchObject(
-      {
-        expanded: false,
-      },
-    );
-    expect(view.getByTestId('answer-disclosure-icon').props.color).toBe('#ffffff');
-    await fireEvent.press(view.getByRole('button', { name: 'See answer' }));
-    expect(view.getByText('Quick response.')).toBeTruthy();
-    expect(view.getByText('Category: AI Tools')).toBeTruthy();
-    expect(
-      view.getByRole('button', { name: 'Hide answer' }).props.accessibilityState,
-    ).toMatchObject({
-      expanded: true,
-    });
-    await fireEvent.press(view.getByRole('button', { name: 'See full answer' }));
-    expect(view.getByText('Full response.')).toBeTruthy();
-    expect(view.getByText('https://example.com/reference')).toBeTruthy();
-    expect(view.getByRole('button', { name: 'Next Question' })).toBeTruthy();
-
-    await fireEvent.press(view.getByRole('button', { name: 'Next question' }));
-    expect(onNext).toHaveBeenCalledTimes(1);
-
-    await fireEvent.press(view.getByRole('button', { name: 'Hide answer' }));
-    expect(view.queryByText('Quick response.')).toBeNull();
-    expect(view.queryByText('Full response.')).toBeNull();
-    expect(view.queryByText('https://example.com/reference')).toBeNull();
-    expect(view.queryByRole('button', { name: 'Next Question' })).toBeNull();
-    expect(view.getByRole('button', { name: 'See answer' })).toBeTruthy();
-
-    await view.rerender(
-      <QuestionDetailView
-        canGoNext
-        disclosureKey={1}
-        mode="quiz"
-        question={{ ...question, question: 'Different question?' }}
-        onNext={onNext}
-        onReturn={jest.fn()}
-      />,
-    );
-    expect(view.queryByText('Quick response.')).toBeNull();
+    await fireEvent.press(view.getByText('See full answer'));
+    expect(view.getByText(question.longAnswer)).toBeTruthy();
+    expect(view.queryByText(question.shortAnswer)).toBeNull();
+    await fireEvent.press(view.getByText('See answer'));
+    expect(view.getByText(question.shortAnswer)).toBeTruthy();
+    expect(view.getByRole('button', { name: 'Proceed' })).toBeDisabled();
+    await fireEvent.press(view.getByRole('radio', { name: choices.distractors[0] }));
+    await fireEvent.press(view.getByText('Proceed'));
+    expect(view.getByText('Incorrect')).toBeTruthy();
+    await fireEvent.press(view.getByText('Try again'));
+    await fireEvent.press(view.getByRole('radio', { name: choices.correct }));
+    await fireEvent.press(view.getByText('Proceed'));
+    expect(view.getByText('Correct')).toBeTruthy();
+    expect(view.queryByText('Finish')).toBeNull();
   });
 
-  it('opens the daily challenge and gates every step on the quick answer', async () => {
+  it('opens the daily challenge from home', async () => {
     const home = await render(<HomeScreen />);
-    expect(home.getByText('0-day streak')).toBeTruthy();
     await fireEvent.press(home.getByRole('button', { name: 'Open daily challenge' }));
     expect(router.push).toHaveBeenCalledWith('/daily');
-    await home.unmount();
-
-    const onNext = jest.fn();
-    const onFinish = jest.fn();
-    const props = {
-      mode: 'daily' as const,
-      question: questions[0],
-      canGoNext: true,
-      onNext,
-      onFinish,
-      onReturn: jest.fn(),
-    };
-    const view = await render(<QuestionDetailView {...props} disclosureKey={0} />);
-    expect(view.queryByRole('button', { name: /next/i })).toBeNull();
-    await fireEvent.press(view.getByRole('button', { name: 'See answer' }));
-    await fireEvent.press(view.getByRole('button', { name: 'Next' }));
-    expect(onNext).toHaveBeenCalledTimes(1);
-
-    await view.rerender(<QuestionDetailView {...props} disclosureKey={4} isLastQuestion />);
-    expect(view.queryByRole('button', { name: 'Finish' })).toBeNull();
-    await fireEvent.press(view.getByRole('button', { name: 'See answer' }));
-    await fireEvent.press(view.getByRole('button', { name: 'Finish' }));
-    expect(onFinish).toHaveBeenCalledTimes(1);
   });
 
   it('shows and toggles the persisted check icon beside the quiz question counter only', async () => {
@@ -573,21 +512,47 @@ describe('study screens', () => {
     expect(onReturn).not.toHaveBeenCalled();
   });
 
-  it('shows completion after the final full answer, retains the session, and returns home', async () => {
-    setMockHistory([makeHistoryEntry({ selectedCategories: ['AI'] })]);
-    const view = await render(<QuizPlayScreen />);
-
-    await fireEvent.press(view.getByRole('button', { name: 'See answer' }));
-    await fireEvent.press(view.getByRole('button', { name: 'See full answer' }));
-    await fireEvent.press(view.getByRole('button', { name: 'Finish Quiz' }));
-
-    expect(completeSession).toHaveBeenCalledWith('quiz-test');
-    expect(router.setParams).toHaveBeenCalledWith({ completed: 'true' });
+  it('guards direct completion routes and offers Finish after a correct submission', async () => {
+    const entry = makeHistoryEntry();
+    setMockHistory([entry]);
     mockUseLocalSearchParams.mockReturnValue({ completed: 'true' });
+    const view = await render(<QuizPlayScreen />);
+    expect(view.queryByText('Quiz complete')).toBeNull();
+    await fireEvent.press(view.getByText('See full answer'));
+    expect(view.queryByText('Finish')).toBeNull();
+    const practice = updatePractice(
+      entry.questions,
+      entry.practice,
+      submission(entry.questions[0], 0),
+    );
+    setMockHistory([{ ...entry, practice }]);
     await view.rerender(<QuizPlayScreen />);
-    expect(view.getByRole('heading', { name: 'Quiz complete' })).toBeTruthy();
-    await fireEvent.press(view.getByRole('button', { name: 'Return to menu' }));
+    await fireEvent.press(view.getByText('Finish'));
+    expect(completeSession).toHaveBeenCalledWith('quiz-test');
+    setMockHistory([{ ...entry, practice, completedAt: '2026-12-03T12:00:00Z' }]);
+    await view.rerender(<QuizPlayScreen />);
+    expect(view.getByText('Quiz complete')).toBeTruthy();
+    await fireEvent.press(view.getByText('Return to menu'));
     expect(router.replace).toHaveBeenCalledWith('/');
+  });
+
+  it('preserves a draft and choice order when reviewing the preceding card on a retry', async () => {
+    const pool = questions.slice(0, 2);
+    let practice = updatePractice(pool, newPractice(pool), submission(pool[0], 0, false));
+    practice = updatePractice(pool, practice, { type: 'continue', turn: 0 });
+    practice = updatePractice(pool, practice, submission(pool[1], 1));
+    practice = updatePractice(pool, practice, { type: 'continue', turn: 1 });
+    setMockHistory([makeHistoryEntry({ questions: pool, currentPosition: 0, practice })]);
+    const view = await render(<QuizPlayScreen />);
+    const selected = pool[0].multipleChoice!.correct;
+    const order = () => view.getAllByRole('radio').map((row) => row.props.accessibilityLabel);
+    const initial = order();
+    await fireEvent.press(view.getByRole('radio', { name: selected }));
+    await fireEvent.press(view.getByText('Previous'));
+    expect(view.getByText(pool[1].question)).toBeTruthy();
+    await fireEvent.press(view.getByText('Continue'));
+    expect(order()).toEqual(initial);
+    expect(view.getByRole('radio', { name: selected })).toBeChecked();
   });
 
   it('uses mobile system back for previous question and menu return', async () => {
@@ -612,7 +577,7 @@ describe('study screens', () => {
     await act(async () => {
       expect(backHandler?.({} as HardwareBackEvent)).toBe(true);
     });
-    expect(setPosition).toHaveBeenCalledWith('quiz-test', 0);
+    expect(screen.getByText(questions[0].question)).toBeTruthy();
     await laterQuestion.unmount();
 
     backHandler = undefined;
@@ -645,10 +610,10 @@ describe('study screens', () => {
       await act(async () => {
         onPreventedRemoval?.({ data: { action: { type: 'GO_BACK' } }, repeat: jest.fn() });
       });
-      expect(setPosition).toHaveBeenCalledWith('quiz-test', 0);
+      expect(screen.getByText(questions[0].question)).toBeTruthy();
 
       await fireEvent.press(view.getByRole('button', { name: 'Return to menu' }));
-      expect(disableRemovalPrevention).toHaveBeenCalledTimes(1);
+      expect(mockUsePreventRemove.mock.calls.at(-1)?.[0]).toBe(false);
       expect(router.replace).toHaveBeenCalledWith('/');
     } finally {
       if (originalPlatformDescriptor) {

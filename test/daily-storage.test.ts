@@ -1,9 +1,9 @@
+import { questions } from '@/data/questions';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import {
   DEFAULT_DAILY_SETTINGS,
   EMPTY_DAILY_STUDY,
-  reviewDailyQuestion,
   startDailySession,
 } from '@/features/daily/daily-challenge';
 import { loadDailyStudy, saveDailyStudy } from '@/features/daily/daily-storage';
@@ -18,7 +18,11 @@ const write = jest.mocked(AsyncStorage.setItem);
 
 it('loads version 1 progress and reminders with default categories and count', async () => {
   const day = '2026-11-23';
-  const { session } = reviewDailyQuestion(startDailySession(EMPTY_DAILY_STUDY, day), day, 0);
+  const session = {
+    day,
+    questions: [questions[0], questions[188]].map(({ multipleChoice: _, ...q }) => q),
+    reviewedCount: 1,
+  };
   read.mockResolvedValueOnce(
     JSON.stringify({
       version: 1,
@@ -28,8 +32,11 @@ it('loads version 1 progress and reminders with default categories and count', a
     }),
   );
 
-  expect(await loadDailyStudy()).toEqual({
-    session,
+  const loaded = await loadDailyStudy();
+  expect(loaded.session?.questions[0]).toEqual(questions[0]);
+  expect(loaded.session?.questions.every((q) => q.multipleChoice)).toBe(true);
+  expect(loaded).toMatchObject({
+    session: { practice: { pending: [0, 1], feedback: null } },
     remindersEnabled: true,
     completedDays: ['2026-11-22'],
     settings: DEFAULT_DAILY_SETTINGS,
@@ -46,7 +53,7 @@ it('saves and reloads settings and a variable-length challenge snapshot', async 
   );
   await saveDailyStudy(data);
   const [, saved] = write.mock.calls.at(-1)!;
-  expect(JSON.parse(saved).version).toBe(2);
+  expect(JSON.parse(saved).version).toBe(3);
   read.mockResolvedValueOnce(saved);
 
   expect(await loadDailyStudy()).toEqual(data);

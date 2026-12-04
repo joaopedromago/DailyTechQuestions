@@ -47,7 +47,7 @@ browsing, quiz flows, and the daily challenge.
 
 Use React Context and `useReducer` for shared quiz history and checked-question state; do not add a
 separate global state library for this feature. Each quiz record contains its ordered question
-snapshot, selected categories, creation time, current position, and optional completion time. The
+snapshot, selected categories, creation time, current practice position, pending queue, submitted feedback, and optional completion time. The
 quiz feature's storage adapter stores the versioned history in AsyncStorage, following
 [Expo's storage guidance](https://docs.expo.dev/develop/user-interface/store-data/).
 The question feature stores checked-question keys separately in AsyncStorage, keyed by category and

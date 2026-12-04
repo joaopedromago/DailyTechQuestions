@@ -6,14 +6,9 @@ An Expo and React Native app built with TypeScript and Expo Router.
 
 I Want To Be Ready For Interview is intended to be a local, self-guided study app for software
 engineering topics: Node, NestJS, Python, TypeScript, JavaScript, React, Computer Science, and AI
-Tools. It presents interview-style questions with quick and full answers for solo review or
-discussion with another person. It is for learning, not an exam: users do not submit answers,
-receive grades, or compete.
+Tools. Practice five-choice questions in daily challenges, mix them with open-ended prompts in random quizzes, or browse individual questions. Missed questions return for another attempt. Quick answers and full explanations are available throughout.
 
-The question catalog is maintained in [`src/data/db.json`](src/data/db.json). The current home menu
-links to temporary quiz setup and question browsing screens; the study flows and saved quiz sessions
-are still planned. See the [study experience contract](Docs/Design/StudyExperience.md),
-[UI architecture contract](Docs/Design/UIArchitecture.md), and [implementation TODOs](Docs/TODOs.md).
+The local question catalog lives in [db.json](src/data/db.json). See the [study experience contract](Docs/Design/StudyExperience.md) for quiz progress, history, and streak behavior.
 
 ## Web app
 

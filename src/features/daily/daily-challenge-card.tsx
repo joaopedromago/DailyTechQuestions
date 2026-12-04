@@ -1,10 +1,11 @@
+import { practiceScore } from '@/features/questions/practice';
 import { router } from 'expo-router';
 
 import { Button, ButtonText } from '@/components/shared/button';
 import { Box } from '@/components/ui/box';
 import { Text } from '@/components/ui/text';
 
-import { getDailySession } from './daily-challenge';
+import { getDailySession, getDailyQuestionLimit } from './daily-challenge';
 import { useDailyStudy } from './daily-study';
 
 export function DailyChallengeCard() {
@@ -12,7 +13,8 @@ export function DailyChallengeCard() {
   const streak = data.completedDays.length;
   const completed = data.completedDays.includes(today);
   const session = getDailySession(data, today);
-  const reviewed = session?.reviewedCount ?? 0;
+  const reviewed = session ? practiceScore(session.questions, session.practice).correct : 0;
+  const emptyPool = !session && getDailyQuestionLimit(data.settings.selectedCategories) === 0;
   const questionCount = session?.questions.length ?? data.settings.questionCount;
 
   return (
@@ -34,7 +36,9 @@ export function DailyChallengeCard() {
             ? 'Daily progress is unavailable.'
             : completed
               ? 'Completed today'
-              : reviewed + ' of ' + questionCount + ' questions reviewed today'}
+              : emptyPool
+                ? 'Choose a category with five-choice questions in Daily settings.'
+                : reviewed + ' of ' + questionCount + ' correct today'}
       </Text>
       <Button size="sm" variant="outline" onPress={() => router.push('/daily')}>
         <ButtonText>Open daily challenge</ButtonText>

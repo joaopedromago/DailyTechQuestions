@@ -8,7 +8,16 @@
       "https://developer.mozilla.org/en-US/docs/Glossary/Shallow_copy",
       "https://developer.mozilla.org/en-US/docs/Glossary/Deep_copy",
       "https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Shallow copies share nested objects. Deep copies recreate them.",
+      "distractors": [
+        "Shallow copies share the outer object. Deep copies replace it.",
+        "Both recreate nested objects, but only deep copies retain their keys.",
+        "Both share nested objects until the first write.",
+        "Shallow copies drop nested objects. Deep copies keep references."
+      ]
+    }
   },
   {
     "question": "When would you use structuredClone instead of JSON stringify/parse?",
@@ -18,7 +27,16 @@
     "referenceUrls": [
       "https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone",
       "https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "To preserve Dates, Maps, or circular references",
+      "distractors": [
+        "To preserve functions and their captured variables",
+        "To preserve custom class methods on cloned instances",
+        "To retain property getters and setters verbatim",
+        "To turn nested values into portable JSON text"
+      ]
+    }
   },
   {
     "question": "What does Babel do in a React/TypeScript build?",
@@ -29,7 +47,16 @@
       "https://babeljs.io/docs/",
       "https://babeljs.io/docs/presets/",
       "https://babeljs.io/docs/babel-plugin-transform-typescript"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Transforms syntax and strips types without type-checking",
+      "distractors": [
+        "Transforms syntax and rejects type-incompatible assignments",
+        "Bundles modules and calculates their download order",
+        "Adds runtime checks for TypeScript annotations",
+        "Runs the type checker and emits declaration files"
+      ]
+    }
   },
   {
     "question": "What does Partial<T> mean, and what are its limitations?",
@@ -38,7 +65,16 @@
     "category": "Typescript",
     "referenceUrls": [
       "https://www.typescriptlang.org/docs/handbook/utility-types.html"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Makes top-level properties optional at compile time",
+      "distractors": [
+        "Makes all nested properties optional recursively",
+        "Makes top-level property values nullable",
+        "Removes keys missing from the runtime object",
+        "Requires at least one of the original properties"
+      ]
+    }
   },
   {
     "question": "How does Exclude<T, U> differ from Omit<T, K> and Extract<T, U>?",
@@ -47,7 +83,16 @@
     "category": "Typescript",
     "referenceUrls": [
       "https://www.typescriptlang.org/docs/handbook/utility-types.html"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Exclude removes union members, Omit drops keys, Extract keeps matching members",
+      "distractors": [
+        "Exclude drops keys, Omit removes union members, Extract keeps matching members",
+        "Exclude removes union members, Omit keeps keys, Extract drops matching members",
+        "Exclude keeps union members, Omit drops keys, Extract drops matching members",
+        "Exclude drops keys, Omit keeps union members, Extract keeps matching keys"
+      ]
+    }
   },
   {
     "question": "How do keyof T and T[K] help write a type-safe property helper?",
@@ -57,7 +102,16 @@
     "referenceUrls": [
       "https://www.typescriptlang.org/docs/handbook/2/keyof-types.html",
       "https://www.typescriptlang.org/docs/handbook/2/indexed-access-types.html"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Constrain K to keyof T and return T[K]",
+      "distractors": [
+        "Constrain K to keyof T and return keyof T",
+        "Constrain K to T and return keyof K",
+        "Constrain K to T[keyof T] and return K",
+        "Constrain K to keyof T and return Pick<T, K>"
+      ]
+    }
   },
   {
     "question": "How would you derive the awaited return type of an async function?",
@@ -66,7 +120,16 @@
     "category": "Typescript",
     "referenceUrls": [
       "https://www.typescriptlang.org/docs/handbook/utility-types.html"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Awaited<ReturnType<typeof fn>>",
+      "distractors": [
+        "ReturnType<Awaited<typeof fn>>",
+        "Awaited<typeof fn>",
+        "Promise<ReturnType<typeof fn>>",
+        "Parameters<typeof fn>[0]"
+      ]
+    }
   },
   {
     "question": "When should you use map instead of forEach?",
@@ -76,7 +139,16 @@
     "referenceUrls": [
       "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map",
       "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/forEach"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Use map to collect transformed values in a new array",
+      "distractors": [
+        "Use map to transform the input array in place",
+        "Use map to skip values when the callback returns false",
+        "Use map to stop after the first matching value",
+        "Use map to wait for every async callback"
+      ]
+    }
   },
   {
     "question": "Why can mutating a shallow copy still mutate the original data?",
@@ -86,7 +158,16 @@
     "referenceUrls": [
       "https://developer.mozilla.org/en-US/docs/Glossary/Shallow_copy",
       "https://react.dev/learn/updating-objects-in-state"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Both outer objects point to the same nested object",
+      "distractors": [
+        "The copy and original share the same outer identity",
+        "Nested writes propagate through the prototype chain",
+        "Spread installs getters that forward writes to the source",
+        "Nested objects are copied only on their first write"
+      ]
+    }
   },
   {
     "question": "What is the difference between var, let, and const?",
@@ -96,7 +177,16 @@
     "referenceUrls": [
       "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let",
       "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/const"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "var is function-scoped. let and const are block-scoped. const fixes the binding.",
+      "distractors": [
+        "var and let are function-scoped. const alone is block-scoped.",
+        "All three are block-scoped. Only var permits redeclaration.",
+        "var is function-scoped. const freezes the referenced object.",
+        "let and const are block-scoped and read as undefined before declaration."
+      ]
+    }
   },
   {
     "question": "How do ==, ===, and Object.is compare values in JavaScript?",
@@ -105,7 +195,16 @@
     "category": "Javascript",
     "referenceUrls": [
       "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Equality_comparisons_and_sameness"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Only == coerces. Object.is equates NaN and distinguishes signed zeros.",
+      "distractors": [
+        "Only == coerces. Object.is equates NaN and signed zeros.",
+        "Only == coerces. === equates NaN and distinguishes signed zeros.",
+        "Both == and Object.is coerce. === distinguishes signed zeros.",
+        "Neither == nor === coerces. Object.is distinguishes signed zeros."
+      ]
+    }
   },
   {
     "question": "What is a closure, and where is it useful?",
@@ -114,7 +213,16 @@
     "category": "Javascript",
     "referenceUrls": [
       "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Closures"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "A function retains access to its defining scope, enabling private state.",
+      "distractors": [
+        "A function looks up variables in its caller, enabling shared state.",
+        "A function copies all captured values at creation, enabling snapshots.",
+        "A function binds this permanently, enabling reusable methods.",
+        "A function caches results by argument, enabling repeated calls."
+      ]
+    }
   },
   {
     "question": "A variable captured by a closure keeps returning an outdated value. Why can that happen, and how is it different from a closure retaining memory unnecessarily?",
@@ -125,7 +233,16 @@
       "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures",
       "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management",
       "https://react.dev/learn/state-as-a-snapshot"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Stale callbacks read older bindings. Retained references keep data alive.",
+      "distractors": [
+        "Stale callbacks freeze objects. Retention creates duplicate objects.",
+        "Stale callbacks use caller scope. Retention uses defining scope.",
+        "Staleness means garbage collection freed the binding too soon.",
+        "Staleness means a callback kept a newer binding alive too long."
+      ]
+    }
   },
   {
     "question": "How does JavaScript choose the value of this?",
@@ -135,7 +252,16 @@
     "referenceUrls": [
       "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this",
       "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Ordinary functions use the call or binding. Arrows inherit this.",
+      "distractors": [
+        "Ordinary functions inherit this. Arrows use the call site.",
+        "Both use the object where the function was first defined.",
+        "Both use the object that most recently stored the function.",
+        "Ordinary functions use the call site. Arrows can rebind this with call."
+      ]
+    }
   },
   {
     "question": "What is the difference between synchronous and asynchronous code?",
@@ -145,7 +271,16 @@
     "referenceUrls": [
       "https://nodejs.org/learn/asynchronous-work/overview-of-blocking-vs-non-blocking",
       "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/await"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Synchronous work finishes before control returns. Async results can arrive later.",
+      "distractors": [
+        "Synchronous work blocks every thread. Async work gets its own thread.",
+        "Synchronous values return immediately. Async values always use a timer.",
+        "Synchronous code completes in order. Async code completes in start order.",
+        "Async calls suspend the caller until all callbacks have finished."
+      ]
+    }
   },
   {
     "question": "How do promises and the event loop affect async code order?",
@@ -155,7 +290,16 @@
     "referenceUrls": [
       "https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide",
       "https://tc39.es/ecma262/"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Current stack, queued promise reactions, then the next timer task",
+      "distractors": [
+        "Current stack, due timers, then queued promise reactions",
+        "Promise reactions interrupt the current stack before its next line",
+        "Due timers interrupt promise reactions between callbacks",
+        "All callbacks run in registration order regardless of queue"
+      ]
+    }
   },
   {
     "question": "Promises are asynchronous, so how can a long chain of resolved Promises still freeze the UI?",
@@ -165,7 +309,16 @@
     "referenceUrls": [
       "https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide",
       "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Performance/JavaScript"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Microtasks can keep the main thread busy before its next paint.",
+      "distractors": [
+        "Each promise reaction creates a new thread and blocks the GPU.",
+        "Resolved promises run inline inside the call that registers then.",
+        "The browser must paint after each individual microtask.",
+        "Promise chains move to the timer queue and block network I/O."
+      ]
+    }
   },
   {
     "question": "When should you use Promise.all versus Promise.allSettled?",
@@ -175,7 +328,16 @@
     "referenceUrls": [
       "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all",
       "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/allSettled"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "all rejects on a rejection. allSettled reports every outcome.",
+      "distractors": [
+        "all waits for every rejection. allSettled stops at the first success.",
+        "all cancels unfinished operations. allSettled retries failed ones.",
+        "all returns completion order. allSettled returns input order only for successes.",
+        "all ignores rejections. allSettled throws the first rejection."
+      ]
+    }
   },
   {
     "question": "How should errors from async functions be handled?",
@@ -196,7 +358,16 @@
       "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/try...catch",
       "https://developer.mozilla.org/en-US/docs/Web/API/Window/setTimeout",
       "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "The callback runs after the try block exits. Handle its error where it runs.",
+      "distractors": [
+        "The timer keeps its caller’s catch active until the callback returns.",
+        "The outer catch can handle it if the timer delay is zero.",
+        "Returning a timer ID forwards the exception to the outer catch.",
+        "Making the scheduling function async captures later callback throws."
+      ]
+    }
   },
   {
     "question": "A page feels slow even though its API responses are fast. How would you determine whether JavaScript execution, layout, paint, or compositing is responsible?",
@@ -216,7 +387,16 @@
     "referenceUrls": [
       "https://nodejs.org/api/modules.html",
       "https://nodejs.org/api/esm.html"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "ESM uses import/export. CommonJS uses require/module.exports.",
+      "distractors": [
+        "ESM uses require/export. CommonJS uses import/module.exports.",
+        "ESM copies imported bindings. CommonJS tracks live named imports.",
+        "ESM can load only in browsers. CommonJS can load only in Node.",
+        "ESM runs imports in call order. CommonJS statically hoists every require."
+      ]
+    }
   },
   {
     "question": "A cross-origin request works in Postman but fails in the browser. What is CORS enforcing, when does a preflight happen, and what can frontend code control?",
@@ -246,7 +426,16 @@
     "referenceUrls": [
       "https://www.typescriptlang.org/docs/handbook/2/objects.html",
       "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Interfaces can merge declarations. Aliases can name unions directly.",
+      "distractors": [
+        "Aliases can merge declarations. Interfaces can name unions directly.",
+        "Interfaces support unions directly. Aliases support only object shapes.",
+        "Only an interface can describe an object with optional properties.",
+        "Only a type alias can describe an object with methods."
+      ]
+    }
   },
   {
     "question": "Why prefer unknown to any for untrusted values?",
@@ -256,7 +445,16 @@
     "referenceUrls": [
       "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#any",
       "https://www.typescriptlang.org/docs/handbook/2/narrowing.html"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "unknown requires narrowing before type-specific operations.",
+      "distractors": [
+        "unknown infers a runtime type by inspecting the input.",
+        "unknown rejects assignments until the input has been narrowed.",
+        "unknown lets callers read properties but forbids writes.",
+        "unknown automatically validates data against its first use."
+      ]
+    }
   },
   {
     "question": "What problem do generics solve?",
@@ -265,7 +463,16 @@
     "category": "Typescript",
     "referenceUrls": [
       "https://www.typescriptlang.org/docs/handbook/2/generics.html"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "They preserve relationships between types across different calls.",
+      "distractors": [
+        "They choose overload implementations by inspecting runtime types.",
+        "They convert different inputs into one common runtime representation.",
+        "They erase caller-specific information to simplify the result type.",
+        "They enforce class inheritance between all input and output types."
+      ]
+    }
   },
   {
     "question": "How do discriminated unions help model API or UI states?",
@@ -274,7 +481,16 @@
     "category": "Typescript",
     "referenceUrls": [
       "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "A shared literal tag narrows each variant to its matching fields.",
+      "distractors": [
+        "Optional fields automatically identify which variant is active.",
+        "A shared tag merges every variant’s fields into one required shape.",
+        "A literal tag validates the incoming JSON before narrowing.",
+        "A tag must be a class name for control-flow narrowing to work."
+      ]
+    }
   },
   {
     "question": "Does TypeScript validate JSON at runtime?",
@@ -284,7 +500,16 @@
     "referenceUrls": [
       "https://github.com/microsoft/TypeScript/wiki/FAQ#what-is-type-erasure",
       "https://www.typescriptlang.org/docs/handbook/2/narrowing.html"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "No. Validate incoming values at runtime before trusting their shape.",
+      "distractors": [
+        "Yes, when JSON.parse has an annotated assignment target.",
+        "Yes, when strict mode and strictNullChecks are enabled.",
+        "Yes, when the API response type is a discriminated union.",
+        "No, but an as assertion inserts the required runtime checks."
+      ]
+    }
   },
   {
     "question": "What are utility types such as Pick, Omit, and Partial for?",
@@ -293,7 +518,16 @@
     "category": "Typescript",
     "referenceUrls": [
       "https://www.typescriptlang.org/docs/handbook/utility-types.html"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Derive related types by selecting, dropping, or making keys optional",
+      "distractors": [
+        "Build new runtime objects with selected or optional keys",
+        "Validate incoming objects against a subset of their keys",
+        "Convert a union’s members into corresponding runtime values",
+        "Change property descriptors on an existing object"
+      ]
+    }
   },
   {
     "question": "What does structural typing mean in TypeScript?",
@@ -302,7 +536,16 @@
     "category": "Typescript",
     "referenceUrls": [
       "https://www.typescriptlang.org/docs/handbook/type-compatibility.html"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Assignment generally depends on compatible required members.",
+      "distractors": [
+        "Assignment depends on matching declared type names.",
+        "Assignment requires identical members in declaration order.",
+        "Assignment requires an explicit implements relationship.",
+        "Assignment depends on matching prototype identity at runtime."
+      ]
+    }
   },
   {
     "question": "What does the satisfies operator do compared with a type annotation?",
@@ -311,7 +554,16 @@
     "category": "Typescript",
     "referenceUrls": [
       "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-9.html#the-satisfies-operator"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Checks compatibility while keeping the expression’s inferred type",
+      "distractors": [
+        "Casts the expression to the target even if incompatible",
+        "Checks the value at runtime and narrows it on success",
+        "Widens the variable to exactly the annotated target type",
+        "Marks the expression’s nested properties readonly"
+      ]
+    }
   },
   {
     "question": "How do you make optional and nullable data safe?",
@@ -331,7 +583,16 @@
     "referenceUrls": [
       "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Inheritance_and_the_prototype_chain",
       "https://tc39.es/ecma262/"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Missing properties are looked up along the prototype chain.",
+      "distractors": [
+        "Inherited properties are copied into each instance at construction.",
+        "Prototype lookup occurs only for methods declared with class.",
+        "Every object searches the constructor’s own static properties first.",
+        "A write to an inherited data property always updates the prototype."
+      ]
+    }
   },
   {
     "question": "How does tree shaking work, and how is it different from code splitting?",
@@ -340,7 +601,16 @@
     "category": "Javascript",
     "referenceUrls": [
       "https://webpack.js.org/guides/tree-shaking/"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Tree shaking drops unused code. Splitting creates separately loadable chunks.",
+      "distractors": [
+        "Tree shaking creates chunks. Splitting removes unused exports.",
+        "Both remove unused code, but splitting works only at runtime.",
+        "Tree shaking defers execution. Splitting deduplicates identical functions.",
+        "Tree shaking compresses names. Splitting compresses chunk contents."
+      ]
+    }
   },
   {
     "question": "Memoization was added to improve performance, but the application became slower and used more memory. How can that happen?",
@@ -351,7 +621,16 @@
       "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management",
       "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map",
       "https://react.dev/reference/react/useMemo"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Lookup and key costs can exceed recomputation while cached values stay reachable.",
+      "distractors": [
+        "Caching a result forces every caller to recompute it twice.",
+        "Cache entries become weak references once a caller drops its result.",
+        "Cache hits skip key comparisons, so only misses can cost time.",
+        "Memoization copies all inputs even when keys use reference identity."
+      ]
+    }
   },
   {
     "question": "How does Map differ from WeakMap, and when would you choose each?",
@@ -361,7 +640,16 @@
     "referenceUrls": [
       "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map",
       "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Map is iterable. WeakMap can associate metadata without retaining its object keys.",
+      "distractors": [
+        "Both are iterable, but WeakMap omits keys pending collection.",
+        "WeakMap weakens values while holding keys as strongly as Map.",
+        "Map accepts only objects. WeakMap also supports string keys.",
+        "WeakMap exposes its size but omits individual keys during iteration."
+      ]
+    }
   },
   {
     "question": "Explain useRef. How is it different from useState?",
@@ -371,7 +659,16 @@
     "referenceUrls": [
       "https://react.dev/reference/react/useRef",
       "https://react.dev/learn/referencing-values-with-refs#differences-between-refs-and-state"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "A ref persists across renders. Changing current does not schedule one.",
+      "distractors": [
+        "A ref resets on render. Changing current schedules a render.",
+        "Ref writes and state updates both schedule a component render.",
+        "A ref is immutable until commit. State can be mutated during render.",
+        "A ref retains its initial value only until a parent renders."
+      ]
+    }
   },
   {
     "question": "How do you use useRef to focus an input?",
@@ -380,7 +677,16 @@
     "category": "React",
     "referenceUrls": [
       "https://react.dev/learn/manipulating-the-dom-with-refs"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Attach the ref to the input, then call current?.focus() after commit.",
+      "distractors": [
+        "Call focus() on the ref object before attaching it to the input.",
+        "Store the input in ref.current during render and call focus immediately.",
+        "Pass ref.current as the ref prop before the first render.",
+        "Set ref.current to true to request native input focus."
+      ]
+    }
   },
   {
     "question": "Why should you avoid reading or writing ref.current during render?",
@@ -390,7 +696,16 @@
     "referenceUrls": [
       "https://react.dev/reference/react/useRef#caveats",
       "https://react.dev/learn/keeping-components-pure"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Mutable ref access can make rendering depend on unsynchronized state.",
+      "distractors": [
+        "Reading current schedules another render and can create a render loop.",
+        "Writing current schedules a batched state update during render.",
+        "React clears every ref before each function component renders.",
+        "Reading current subscribes the component to later ref changes."
+      ]
+    }
   },
   {
     "question": "How does a React update get from state change to DOM change?",
@@ -400,7 +715,16 @@
     "referenceUrls": [
       "https://react.dev/learn/render-and-commit",
       "https://react.dev/learn/state-as-a-snapshot"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Render calculates the next UI. Commit applies necessary DOM changes.",
+      "distractors": [
+        "Render writes DOM changes. Commit decides which ones to keep.",
+        "Every component render replaces its corresponding DOM subtree.",
+        "State changes patch the DOM before React calls the component.",
+        "Reconciliation runs only after the DOM has already been updated."
+      ]
+    }
   },
   {
     "question": "When should you use an Effect, an event handler, or a derived value?",
@@ -430,7 +754,16 @@
     "referenceUrls": [
       "https://react.dev/reference/react/useState",
       "https://react.dev/learn/queueing-a-series-of-state-updates"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "The updater receives pending state, so queued updates compose.",
+      "distractors": [
+        "The updater receives the state from the event handler’s first render.",
+        "Functional updates force React to commit each change synchronously.",
+        "Functional updates bypass batching by creating separate event handlers.",
+        "The updater mutates the prior state and returns it automatically."
+      ]
+    }
   },
   {
     "question": "How would you compare previous and current props or state in a React function component while avoiding an extra render?",
@@ -463,7 +796,16 @@
     "referenceUrls": [
       "https://react.dev/learn/rendering-lists",
       "https://react.dev/learn/preserving-and-resetting-state"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Stable keys preserve item identity. Index keys can misattach state after reordering.",
+      "distractors": [
+        "Keys set item order. Index keys prevent the list from being sorted.",
+        "Keys compare item content. Index keys force fresh state on every render.",
+        "Keys memoize props. Index keys make all callbacks share one closure.",
+        "Keys identify the parent list. An index key is stable across insertions."
+      ]
+    }
   },
   {
     "question": "What is the difference between a controlled and uncontrolled form input?",
@@ -473,7 +815,16 @@
     "referenceUrls": [
       "https://react.dev/reference/react-dom/components/input",
       "https://react.dev/learn/sharing-state-between-components"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "React supplies a controlled value. The DOM owns an uncontrolled value.",
+      "distractors": [
+        "React owns both current values. Only uncontrolled inputs use refs.",
+        "The DOM owns both values. Controlled inputs just validate on change.",
+        "Controlled inputs use defaultValue. Uncontrolled inputs use value.",
+        "A change handler alone makes any input controlled."
+      ]
+    }
   },
   {
     "question": "When would you choose local state, Context, an external store, or a query cache?",
@@ -493,7 +844,16 @@
     "referenceUrls": [
       "https://redux.js.org/tutorials/fundamentals/part-2-concepts-data-flow",
       "https://redux.js.org/api/store"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "The store runs the reducer with state and action, saves its result, then notifies.",
+      "distractors": [
+        "Subscribers run first and pass their changes to the root reducer.",
+        "The dispatcher mutates state before the reducer notifies subscribers.",
+        "Each subscriber runs its own reducer and commits a separate store.",
+        "The reducer dispatches the result and the original action updates subscribers."
+      ]
+    }
   },
   {
     "question": "How do Context updates and React Redux selectors determine which components re-render?",
@@ -503,7 +863,16 @@
     "referenceUrls": [
       "https://react.dev/reference/react/useContext",
       "https://redux.js.org/react-redux/api/hooks#equality-comparisons-and-updates"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Context compares provider values. useSelector compares selector results.",
+      "distractors": [
+        "Both compare the full store object before checking subscriptions.",
+        "Context tracks individual fields. useSelector compares action types.",
+        "Context compares selector results. useSelector compares provider values.",
+        "Both use deep equality on every field by default."
+      ]
+    }
   },
   {
     "question": "When would you use useReducer instead of useState?",
@@ -544,7 +913,16 @@
     "referenceUrls": [
       "https://react.dev/reference/react/Suspense",
       "https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Suspense handles supported pending work. Error Boundaries handle render errors.",
+      "distractors": [
+        "Suspense catches render errors. Error Boundaries handle pending work.",
+        "Suspense handles arbitrary fetch effects. Error Boundaries retry them.",
+        "Both catch event-handler exceptions, but only Suspense renders a fallback.",
+        "Error Boundaries catch rejected timers. Suspense catches synchronous throws."
+      ]
+    }
   },
   {
     "question": "How should the frontend handle an empty collection, a 204 No Content response, and an unexpectedly missing response body?",
@@ -554,7 +932,16 @@
     "referenceUrls": [
       "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.5",
       "https://fetch.spec.whatwg.org/#dom-body-json"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Show the empty collection, skip parsing 204, flag a missing required body.",
+      "distractors": [
+        "Show the empty collection, parse 204 as JSON, default missing bodies to null.",
+        "Retry empty collections, skip parsing 204, accept missing required bodies.",
+        "Treat all three as successful empty arrays before rendering.",
+        "Report empty collections as errors and parse missing bodies as empty JSON."
+      ]
+    }
   },
   {
     "question": "What changes when a React framework uses Server and Client Components?",
@@ -564,7 +951,16 @@
     "referenceUrls": [
       "https://nextjs.org/docs/app/getting-started/server-and-client-components",
       "https://react.dev/reference/rsc/server-components"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Server component code can stay off the client. Client components handle interaction.",
+      "distractors": [
+        "Server components hydrate every handler. Client components emit only HTML.",
+        "Client components can never render on the server, even for initial HTML.",
+        "Server components run effects after hydration. Client components run them before.",
+        "The boundary selects a rendering order but ships all component code to the browser."
+      ]
+    }
   },
   {
     "question": "How would you test a clinician's approve/reject flow?",
@@ -584,7 +980,16 @@
     "referenceUrls": [
       "https://nodejs.org/learn/getting-started/introduction-to-nodejs",
       "https://nodejs.org/learn/getting-started/differences-between-nodejs-and-the-browser"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "JavaScript is a language. Node is a runtime with system APIs.",
+      "distractors": [
+        "Node is a JavaScript dialect with built-in file syntax.",
+        "JavaScript is a runtime. Node is its server module loader.",
+        "Node is a compiler that translates JavaScript into native extensions.",
+        "Node is the browser event loop exposed without a DOM."
+      ]
+    }
   },
   {
     "question": "How can Node.js serve many I/O requests while JavaScript runs on one main thread?",
@@ -594,7 +999,16 @@
     "referenceUrls": [
       "https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop",
       "https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "The runtime handles async I/O and schedules callbacks on the event loop.",
+      "distractors": [
+        "Each connection runs its JavaScript callbacks on a dedicated thread.",
+        "Await moves the rest of the JavaScript function to the I/O thread.",
+        "The event loop polls each request by running its callback continuously.",
+        "Node interleaves instructions inside long synchronous callbacks."
+      ]
+    }
   },
   {
     "question": "How do process.nextTick, setImmediate, and setTimeout differ in Node.js?",
@@ -604,7 +1018,16 @@
     "referenceUrls": [
       "https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick",
       "https://nodejs.org/api/process.html#processnexttickcallback-args"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "nextTick after the stack, immediate in check, timeout after a threshold",
+      "distractors": [
+        "nextTick in check, immediate after the stack, timeout at an exact time",
+        "nextTick after timers, immediate in poll, timeout after microtasks only",
+        "nextTick in timers, immediate in check, timeout before the next tick",
+        "nextTick after the stack, immediate in timers, timeout in check"
+      ]
+    }
   },
   {
     "question": "What blocks the Node.js event loop, and how would you diagnose it?",
@@ -635,7 +1058,16 @@
     "referenceUrls": [
       "https://nodejs.org/api/stream.html",
       "https://nodejs.org/learn/modules/how-to-use-streams"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Process data in chunks before the whole input is available.",
+      "distractors": [
+        "Buffer the full input and expose chunks after the last byte arrives.",
+        "Convert each byte into a promise so reads execute in parallel.",
+        "Map a file into memory and read the complete buffer synchronously.",
+        "Keep a replayable copy of every consumed chunk for later readers."
+      ]
+    }
   },
   {
     "question": "How do worker_threads and child_process differ in Node.js?",
@@ -645,7 +1077,16 @@
     "referenceUrls": [
       "https://nodejs.org/api/worker_threads.html",
       "https://nodejs.org/api/child_process.html"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Workers share a process and can share memory. Child processes use separate address spaces.",
+      "distractors": [
+        "Workers share one JS heap by default. Child processes share the event loop.",
+        "Workers have separate processes. Children are threads within a process.",
+        "Both share a JS heap, but only workers can exchange messages.",
+        "Worker threads serialize all work on the parent’s event loop."
+      ]
+    }
   },
   {
     "question": "What is stream backpressure, and why does it matter?",
@@ -654,7 +1095,16 @@
     "category": "Node",
     "referenceUrls": [
       "https://nodejs.org/api/stream.html"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "When write returns false, pause until drain to bound buffered data.",
+      "distractors": [
+        "When write returns false, replay the same chunk immediately.",
+        "When write returns true, pause until the writable emits finish.",
+        "When write returns false, discard that chunk and resume at drain.",
+        "When write returns false, wait for the readable’s end event."
+      ]
+    }
   },
   {
     "question": "What is a Buffer in Node.js?",
@@ -663,7 +1113,16 @@
     "category": "Node",
     "referenceUrls": [
       "https://nodejs.org/api/buffer.html"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "A fixed-length byte sequence extending Uint8Array",
+      "distractors": [
+        "A growable list of Unicode characters extending Array",
+        "A readable stream that emits one byte at a time",
+        "A byte sequence whose length grows on an out-of-bounds write",
+        "A typed array of UTF-16 code units extending Uint16Array"
+      ]
+    }
   },
   {
     "question": "How should a Node HTTP service shut down on SIGTERM?",
@@ -683,7 +1142,16 @@
     "referenceUrls": [
       "https://expressjs.com/en/5x/guide/using-middleware/",
       "https://expressjs.com/en/5x/guide/writing-middleware/"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "A request-chain function that responds or passes control with next",
+      "distractors": [
+        "A request transformer whose returned object becomes the response",
+        "A route wrapper that always advances when the function returns",
+        "A post-response callback that runs after response headers are sent",
+        "A per-route class whose constructor handles each request"
+      ]
+    }
   },
   {
     "question": "How do you handle asynchronous errors in a request handler?",
@@ -713,7 +1181,16 @@
     "referenceUrls": [
       "https://docs.npmjs.com/cli/v11/configuring-npm/package-json/#devdependencies",
       "https://docs.npmjs.com/cli/v11/commands/npm-ci/#omit"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "dependencies support runtime use. devDependencies support development and builds.",
+      "distractors": [
+        "dependencies are bundled. devDependencies are always downloaded at runtime.",
+        "dependencies are native packages. devDependencies are JavaScript-only packages.",
+        "dependencies are direct imports. devDependencies are transitive imports.",
+        "dependencies are pinned versions. devDependencies must use version ranges."
+      ]
+    }
   },
   {
     "question": "What architectural roles do modules, controllers, and providers play in a NestJS application?",
@@ -724,7 +1201,16 @@
       "https://docs.nestjs.com/modules",
       "https://docs.nestjs.com/controllers",
       "https://docs.nestjs.com/providers"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Modules group capabilities, controllers route requests, providers supply injectable logic.",
+      "distractors": [
+        "Modules route requests, controllers register dependencies, providers group capabilities.",
+        "Modules store request data, controllers inject modules, providers register routes.",
+        "Modules transform responses, controllers group services, providers match incoming URLs.",
+        "Modules define scopes, controllers resolve tokens, providers dispatch HTTP verbs."
+      ]
+    }
   },
   {
     "question": "How does constructor-based dependency injection work in NestJS, and where are providers registered?",
@@ -734,7 +1220,16 @@
     "referenceUrls": [
       "https://docs.nestjs.com/providers",
       "https://docs.nestjs.com/modules"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Register a provider in module metadata. Nest resolves its constructor token.",
+      "distractors": [
+        "Register the constructor on a route. Nest resolves its parameter names.",
+        "Export a TypeScript interface. Nest uses the interface at runtime.",
+        "Annotate a class as injectable. Every module automatically receives it.",
+        "Import the class in TypeScript. Nest creates it for every constructor call."
+      ]
+    }
   },
   {
     "question": "How do imports and exports control which NestJS providers another module can inject?",
@@ -743,7 +1238,16 @@
     "category": "NestJS",
     "referenceUrls": [
       "https://docs.nestjs.com/modules"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "The owner exports the provider. The consumer imports the owner module.",
+      "distractors": [
+        "The consumer exports the provider. The owner imports the consumer module.",
+        "The owner imports the provider token. The consumer exports the owner module.",
+        "The owner adds the provider to controllers. The consumer imports its class.",
+        "Both modules import the same TypeScript file to share the registered instance."
+      ]
+    }
   },
   {
     "question": "When would you use useValue, useClass, or useFactory in a NestJS custom provider?",
@@ -752,7 +1256,16 @@
     "category": "NestJS",
     "referenceUrls": [
       "https://docs.nestjs.com/fundamentals/custom-providers"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "useValue supplies an instance, useClass an implementation, useFactory a computed value.",
+      "distractors": [
+        "useValue constructs a class, useClass reuses an instance, useFactory supplies metadata.",
+        "useValue resolves a token, useClass runs a factory, useFactory chooses a scope.",
+        "useValue runs at injection time, useClass registers a module, useFactory aliases a token.",
+        "useValue aliases a token, useClass reuses a value, useFactory registers a controller."
+      ]
+    }
   },
   {
     "question": "What is a dynamic module in NestJS, and when would you use one?",
@@ -762,7 +1275,16 @@
     "referenceUrls": [
       "https://docs.nestjs.com/fundamentals/dynamic-modules",
       "https://docs.nestjs.com/modules"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "A configurable import that returns module metadata with providers or exports",
+      "distractors": [
+        "A module that changes provider scopes automatically for each request",
+        "A module that discovers endpoints by inspecting each incoming URL",
+        "A module that must fetch all dependencies after bootstrap completes",
+        "A module that recompiles its decorators when an option changes"
+      ]
+    }
   },
   {
     "question": "How does NestJS middleware differ from a guard?",
@@ -773,7 +1295,16 @@
       "https://docs.nestjs.com/middleware",
       "https://docs.nestjs.com/guards",
       "https://docs.nestjs.com/faq/request-lifecycle"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Middleware processes requests early. Guards decide access to a selected handler.",
+      "distractors": [
+        "Guards process requests before middleware selects a controller.",
+        "Middleware checks handler metadata. Guards only transform request bodies.",
+        "Middleware wraps handler return streams. Guards run after the response.",
+        "Guards handle uncaught errors. Middleware determines whether pipes execute afterward."
+      ]
+    }
   },
   {
     "question": "How can a NestJS guard use execution context to decide whether a route may run?",
@@ -783,7 +1314,16 @@
     "referenceUrls": [
       "https://docs.nestjs.com/guards",
       "https://docs.nestjs.com/fundamentals/execution-context"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "canActivate inspects ExecutionContext and permits or denies access.",
+      "distractors": [
+        "intercept inspects CallHandler and rejects invalid DTO properties.",
+        "transform inspects ArgumentMetadata and authorizes route invocation.",
+        "catch inspects ArgumentsHost and approves a route before dispatch.",
+        "use inspects request and response, returning a boolean to the router."
+      ]
+    }
   },
   {
     "question": "What are pipes responsible for in NestJS, and when do they transform or reject input?",
@@ -792,7 +1332,16 @@
     "category": "NestJS",
     "referenceUrls": [
       "https://docs.nestjs.com/pipes"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Validate or transform incoming handler arguments before invocation",
+      "distractors": [
+        "Validate or transform the outgoing response after invocation",
+        "Wrap the handler stream to replace emitted results",
+        "Resolve dependency tokens before a controller is constructed",
+        "Check route permissions before middleware processes the request"
+      ]
+    }
   },
   {
     "question": "How do NestJS ValidationPipe options such as whitelist and transform affect request DTOs?",
@@ -801,7 +1350,16 @@
     "category": "NestJS",
     "referenceUrls": [
       "https://docs.nestjs.com/techniques/validation"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "whitelist removes undecorated fields. transform can instantiate DTOs.",
+      "distractors": [
+        "whitelist removes fields absent from the TS type. transform adds decorators.",
+        "whitelist rejects every extra field. transform only changes responses.",
+        "whitelist instantiates DTOs. transform removes undecorated fields.",
+        "whitelist retains only required fields. transform fills missing fields."
+      ]
+    }
   },
   {
     "question": "How do NestJS interceptors wrap route handlers and transform their results?",
@@ -811,7 +1369,16 @@
     "referenceUrls": [
       "https://docs.nestjs.com/interceptors",
       "https://docs.nestjs.com/faq/request-lifecycle"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Call next.handle() and apply operators to its result stream.",
+      "distractors": [
+        "Call next() and replace its synchronous return with a DTO.",
+        "Return canActivate() and map its boolean to the response.",
+        "Read the response from ExecutionContext before calling the handler.",
+        "Wait for the filter chain to finish, then call the route handler."
+      ]
+    }
   },
   {
     "question": "When should a NestJS exception filter handle an error?",
@@ -821,7 +1388,16 @@
     "referenceUrls": [
       "https://docs.nestjs.com/exception-filters",
       "https://docs.nestjs.com/faq/request-lifecycle"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "When an uncaught exception needs a custom response or handling policy",
+      "distractors": [
+        "When a controller returns a successful result requiring serialization",
+        "When input must be converted before a route parameter is bound",
+        "When handler metadata must authorize a request before execution",
+        "When a caught exception was already converted to a successful return"
+      ]
+    }
   },
   {
     "question": "What is the NestJS request lifecycle from middleware through response, and where do exception filters fit?",
@@ -830,7 +1406,16 @@
     "category": "NestJS",
     "referenceUrls": [
       "https://docs.nestjs.com/faq/request-lifecycle"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Middleware → guards → interceptors → pipes → handler, then unwind interceptors",
+      "distractors": [
+        "Middleware → pipes → guards → handler → inbound interceptors",
+        "Guards → middleware → pipes → interceptors → handler",
+        "Middleware → guards → pipes → handler → inbound interceptors",
+        "Pipes → middleware → guards → interceptors → handler"
+      ]
+    }
   },
   {
     "question": "What provider scopes does NestJS support, and what are the trade-offs of request-scoped providers?",
@@ -839,7 +1424,16 @@
     "category": "NestJS",
     "referenceUrls": [
       "https://docs.nestjs.com/fundamentals/injection-scopes"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Singleton, request, transient. Request scope can propagate to consumers.",
+      "distractors": [
+        "Singleton, request, transient. Request scope always stops at the declaring module.",
+        "Singleton, session, transient. Session scope shares one instance across providers.",
+        "Module, route, request. Route scope creates one instance per invocation.",
+        "Singleton, request, transient. Transient gives one instance to all consumers."
+      ]
+    }
   },
   {
     "question": "When does NestJS call module and application lifecycle hooks, and how can they support startup or shutdown work?",
@@ -875,7 +1469,16 @@
     "category": "Python",
     "referenceUrls": [
       "https://docs.python.org/3.14/tutorial/controlflow.html#default-argument-values"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Defaults are evaluated at definition. Use None and allocate inside each call.",
+      "distractors": [
+        "Defaults are evaluated per caller. Copy the default after the function returns.",
+        "Defaults are class attributes. Use a local type annotation to reset them.",
+        "Defaults are evaluated at import for every call. Move the call inside a loop.",
+        "Defaults are cached by argument type. Change the parameter name to reset the cache."
+      ]
+    }
   },
   {
     "question": "What is the difference between an iterable, an iterator, and a generator, and when is lazy iteration useful?",
@@ -885,7 +1488,16 @@
     "referenceUrls": [
       "https://docs.python.org/3.14/tutorial/classes.html#generators",
       "https://docs.python.org/3.14/glossary.html#term-iterator"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "An iterable supplies an iterator. An iterator advances with next. A generator is an iterator.",
+      "distractors": [
+        "An iterator supplies an iterable. A generator caches each element for reuse.",
+        "An iterable must implement next. An iterator only needs an iter method.",
+        "A generator is a restartable collection. Each pass reruns its body automatically.",
+        "Iterators store every result eagerly. Generators are the only lazy iterables."
+      ]
+    }
   },
   {
     "question": "How do decorators wrap a callable, and why might functools.wraps matter?",
@@ -895,7 +1507,16 @@
     "referenceUrls": [
       "https://docs.python.org/3.14/glossary.html#term-decorator",
       "https://docs.python.org/3.14/library/functools.html#functools.wraps"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "A decorator can replace the callable. wraps preserves metadata of the original.",
+      "distractors": [
+        "A decorator modifies the caller. wraps preserves the caller’s stack frame.",
+        "A decorator runs only at each call. wraps delays decoration until import.",
+        "A decorator copies the function body. wraps copies captured variable values.",
+        "A decorator returns metadata. wraps prevents the wrapper from changing behavior."
+      ]
+    }
   },
   {
     "question": "How does a context manager ensure cleanup when a block exits normally or raises?",
@@ -905,7 +1526,16 @@
     "referenceUrls": [
       "https://docs.python.org/3.14/reference/datamodel.html#with-statement-context-managers",
       "https://docs.python.org/3.14/library/contextlib.html"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "with calls __enter__ then __exit__, including on an exception inside the block.",
+      "distractors": [
+        "with calls __exit__ only if the block returns normally.",
+        "with calls __del__ on exit, and __exit__ only during garbage collection.",
+        "with calls __enter__ again to release resources after an exception.",
+        "with invokes __exit__ before raising any exception from __enter__."
+      ]
+    }
   },
   {
     "question": "How does Python’s method resolution order resolve methods in multiple inheritance?",
@@ -915,7 +1545,16 @@
     "referenceUrls": [
       "https://docs.python.org/3.14/howto/mro.html",
       "https://docs.python.org/3.14/reference/datamodel.html#type.__mro__"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "C3 linearization gives each class an ordered sequence of bases to search.",
+      "distractors": [
+        "Depth-first search visits every ancestor of the leftmost base before siblings.",
+        "Breadth-first search checks classes strictly by distance from the subclass.",
+        "The most recently defined base wins whenever multiple bases define a method.",
+        "Python searches base constructors in reverse order of instantiation."
+      ]
+    }
   },
   {
     "question": "What makes an object hashable, and why must equal objects have compatible hashes for use as dictionary or set keys?",
@@ -925,7 +1564,16 @@
     "referenceUrls": [
       "https://docs.python.org/3.14/reference/datamodel.html#object.__hash__",
       "https://docs.python.org/3.14/glossary.html#term-hashable"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Hashes stay stable, and equal keys must share a hash. Collisions can be unequal.",
+      "distractors": [
+        "Hashes stay stable, and different keys must always have different hashes.",
+        "Equal keys may have different hashes because lookup always tests all keys.",
+        "A key’s hash may change if equality keeps returning the same result.",
+        "Having matching hashes makes keys equal without an equality check."
+      ]
+    }
   },
   {
     "question": "How do Python type hints support development, and do they enforce types at runtime?",
@@ -935,7 +1583,16 @@
     "referenceUrls": [
       "https://docs.python.org/3.14/library/typing.html",
       "https://docs.python.org/3.14/tutorial/controlflow.html#function-annotations"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Hints support static checks and editors. Python normally does not enforce them.",
+      "distractors": [
+        "Hints validate function parameters but leave return values unchecked.",
+        "Hints cause CPython to coerce arguments to the declared types.",
+        "Hints are enforced only when importing a module with annotations enabled.",
+        "Hints are enforced for built-in types but ignored for custom classes."
+      ]
+    }
   },
   {
     "question": "How does the GIL affect CPU-bound threads in standard CPython, and when would threads, processes, or asyncio fit better?",
@@ -947,7 +1604,16 @@
       "https://docs.python.org/3.14/library/multiprocessing.html",
       "https://docs.python.org/3.14/library/asyncio.html",
       "https://docs.python.org/3.14/howto/free-threading-python.html"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Threads can overlap I/O. Processes can parallelize Python bytecode. Asyncio overlaps waits.",
+      "distractors": [
+        "Threads parallelize Python bytecode. Processes are useful only for I/O waits.",
+        "Asyncio bypasses the GIL by putting every coroutine on a separate thread.",
+        "Processes share one GIL, so CPU-bound Python must use asyncio instead.",
+        "Thread switching releases blocked I/O but prevents other threads from running Python."
+      ]
+    }
   },
   {
     "question": "Explain Django’s Model-View-Template architecture and how it differs from MVC.",
@@ -957,7 +1623,16 @@
     "referenceUrls": [
       "https://docs.djangoproject.com/en/6.1/intro/overview/",
       "https://docs.djangoproject.com/en/6.1/intro/tutorial03/"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Models handle data, views coordinate requests, templates present output.",
+      "distractors": [
+        "Models handle routing, views present output, templates coordinate requests.",
+        "Models present data, views manage tables, templates choose request handlers.",
+        "Models coordinate requests, views render only HTML, templates manage sessions.",
+        "Models map URLs, templates query the database, views provide serialization only."
+      ]
+    }
   },
   {
     "question": "Walk through Django’s request/response cycle, including middleware and URL resolution.",
@@ -976,7 +1651,16 @@
     "category": "Python",
     "referenceUrls": [
       "https://docs.djangoproject.com/en/6.1/topics/db/queries/"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Filtering usually builds a query. Iterating or materializing it executes it.",
+      "distractors": [
+        "Filtering executes immediately. Iteration only traverses cached results.",
+        "Creating a QuerySet loads rows. Filtering always happens in Python.",
+        "Each chained filter fetches rows, then iteration issues one final query.",
+        "Queries execute when assigned to a variable, unless explicitly deferred."
+      ]
+    }
   },
   {
     "question": "How do select_related and prefetch_related differ, and how do they help avoid N+1 queries?",
@@ -986,7 +1670,16 @@
     "referenceUrls": [
       "https://docs.djangoproject.com/en/6.1/topics/db/optimization/",
       "https://docs.djangoproject.com/en/6.1/ref/models/querysets/"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "select_related joins single-valued relations. prefetch_related batches separate queries.",
+      "distractors": [
+        "select_related batches separate queries. prefetch_related joins single-valued relations.",
+        "Both join in SQL. prefetch_related adds support for reverse joins only.",
+        "Both use separate queries. select_related limits them to one per parent.",
+        "select_related loads many-to-many rows. prefetch_related loads only foreign keys."
+      ]
+    }
   },
   {
     "question": "How do Django migrations represent schema changes, and what should be considered when deploying changes to a live database?",
@@ -1005,7 +1698,16 @@
     "category": "Python",
     "referenceUrls": [
       "https://docs.djangoproject.com/en/6.1/topics/db/transactions/"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Successful outer exit commits. An escaping exception rolls back the block or savepoint.",
+      "distractors": [
+        "Each nested atomic block commits independently when it returns.",
+        "Any exception rolls back all outer work even when a nested savepoint handles it.",
+        "Changes commit per statement. atomic retries them if the block raises.",
+        "Rollback occurs only if the application explicitly calls rollback inside atomic."
+      ]
+    }
   },
   {
     "question": "What protections does Django provide for SQL injection, CSRF, and XSS, and what must developers still do?",
@@ -1025,7 +1727,16 @@
     "referenceUrls": [
       "https://www.django-rest-framework.org/api-guide/serializers/",
       "https://www.django-rest-framework.org/api-guide/permissions/"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Serializers validate and represent data. Permissions control access.",
+      "distractors": [
+        "Serializers control object access. Permissions validate request fields.",
+        "Permissions convert payloads. Serializers choose the authenticated user.",
+        "Serializers enforce every object permission during representation.",
+        "Permissions validate stored objects. Serializers authenticate tokens."
+      ]
+    }
   },
   {
     "question": "What does Django’s async support enable, and where do synchronous ORM or middleware boundaries still matter?",
@@ -1045,7 +1756,16 @@
     "referenceUrls": [
       "https://docs.python.org/3.14/library/asyncio-task.html#coroutines",
       "https://docs.python.org/3.14/library/asyncio-task.html#task-object"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Calling creates a coroutine. Awaiting or scheduling it drives execution.",
+      "distractors": [
+        "Calling schedules a Task. Awaiting converts it back into a coroutine.",
+        "Calling runs the body until its first await, then returns a Task.",
+        "Constructing a coroutine starts a thread. Awaiting joins that thread.",
+        "A coroutine starts on the next loop tick even if nobody awaits or schedules it."
+      ]
+    }
   },
   {
     "question": "How does the asyncio event loop schedule coroutines, and what does await yield?",
@@ -1055,7 +1775,16 @@
     "referenceUrls": [
       "https://docs.python.org/3.14/library/asyncio-task.html",
       "https://docs.python.org/3.14/library/asyncio-eventloop.html"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Tasks cooperate. The loop can switch when an awaited operation suspends.",
+      "distractors": [
+        "The loop schedules each task for a fixed number of Python instructions.",
+        "Every await guarantees a switch, even if the result is already ready.",
+        "Each task runs in a thread until an await joins the loop.",
+        "The loop preempts blocking calls when another task becomes ready."
+      ]
+    }
   },
   {
     "question": "When should you use asyncio.gather versus asyncio.TaskGroup, especially when a task fails?",
@@ -1065,7 +1794,16 @@
     "referenceUrls": [
       "https://docs.python.org/3.14/library/asyncio-task.html#running-tasks-concurrently",
       "https://docs.python.org/3.14/library/asyncio-task.html#task-groups"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "gather usually leaves siblings running on failure. TaskGroup cancels siblings on a non-cancellation failure.",
+      "distractors": [
+        "gather cancels siblings on failure. TaskGroup leaves them running.",
+        "Both cancel siblings, but only gather waits for their cleanup.",
+        "TaskGroup returns results in completion order. gather returns them in that same order.",
+        "gather suppresses exceptions by default. TaskGroup propagates only the first result."
+      ]
+    }
   },
   {
     "question": "How does cancellation reach an asyncio task, and what cleanup should a coroutine perform before re-raising CancelledError?",
@@ -1074,7 +1812,16 @@
     "category": "Python",
     "referenceUrls": [
       "https://docs.python.org/3.14/library/asyncio-task.html#task-cancellation"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "CancelledError is raised at a suspension opportunity. Clean up and propagate it.",
+      "distractors": [
+        "Cancellation kills the thread immediately. Put cleanup in the caller only.",
+        "cancel() returns the resources directly. Release them before awaiting the task.",
+        "Cancellation takes effect only after normal return. Put cleanup after return.",
+        "Catch CancelledError and return success so the event loop can finish cancellation."
+      ]
+    }
   },
   {
     "question": "How do asyncio timeouts interact with task cancellation, and what should code consider for cleanup and partially completed work?",
@@ -1084,7 +1831,16 @@
     "referenceUrls": [
       "https://docs.python.org/3.14/library/asyncio-task.html#timeouts",
       "https://docs.python.org/3.14/library/asyncio-task.html#task-cancellation"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "A deadline triggers cancellation. Cleanup can take longer and completed effects persist.",
+      "distractors": [
+        "A deadline rolls back changes and immediately releases resources.",
+        "Timeouts preempt CPU work exactly at the deadline and skip finally blocks.",
+        "Cleanup always ends before the deadline or is silently discarded.",
+        "A timed-out task restarts at the last await with its side effects reversed."
+      ]
+    }
   },
   {
     "question": "How should an async service handle blocking I/O or CPU-bound work without starving the event loop?",
@@ -1103,7 +1859,16 @@
     "category": "Python",
     "referenceUrls": [
       "https://docs.python.org/3.14/library/asyncio-sync.html#asyncio.Semaphore"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Limit concurrent holders. Extra calls wait until a permit is released.",
+      "distractors": [
+        "Limit requests per second. Permits reset at each clock boundary.",
+        "Limit lifetime calls. Releasing permits does not replenish the count.",
+        "Limit buffered results. Calls start freely until their responses arrive.",
+        "Limit execution time. A held permit expires when a slow call stalls."
+      ]
+    }
   },
   {
     "question": "When is a bounded asyncio.Queue preferable to creating a task for every input, and how does it create backpressure?",
@@ -1113,7 +1878,16 @@
     "referenceUrls": [
       "https://docs.python.org/3.14/library/asyncio-queue.html",
       "https://docs.python.org/3.14/library/asyncio-task.html#task-groups"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "A full queue makes producers await space while a fixed worker pool drains it.",
+      "distractors": [
+        "A full queue starts another worker and lets producers continue immediately.",
+        "A full queue automatically drops the oldest item and schedules its retry.",
+        "The queue blocks consumers when full so producers can finish adding tasks.",
+        "A bounded queue caps task execution time regardless of the number of workers."
+      ]
+    }
   },
   {
     "question": "What should an API validate before applying a mutation?",
@@ -1132,7 +1906,16 @@
     "category": "Backend",
     "referenceUrls": [
       "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Authentication verifies identity. Authorization permits a specific action.",
+      "distractors": [
+        "Authentication permits an action. Authorization verifies identity.",
+        "Authentication checks the resource. Authorization checks only session expiry.",
+        "Authentication establishes tenant permissions for every resource automatically.",
+        "Authorization verifies credentials. Authentication assigns resource ownership."
+      ]
+    }
   },
   {
     "question": "How would you make a webhook receiver reliable?",
@@ -1193,7 +1976,16 @@
     "referenceUrls": [
       "https://www.postgresql.org/docs/current/indexes-intro.html",
       "https://www.postgresql.org/docs/current/using-explain.html"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Faster matching reads at the cost of storage and write maintenance",
+      "distractors": [
+        "Faster matching reads with maintenance charged only to later reads",
+        "Faster writes because indexed values bypass table constraints",
+        "Less storage because the index replaces matching table columns",
+        "Faster scans of every query regardless of predicates or ordering"
+      ]
+    }
   },
   {
     "question": "How would you design a background job for a patient nudge?",
@@ -1244,7 +2036,16 @@
     "referenceUrls": [
       "https://www.postgresql.org/docs/current/transaction-iso.html",
       "https://www.postgresql.org/docs/current/explicit-locking.html"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Isolation limits concurrency anomalies. Stronger levels may require transaction retries.",
+      "distractors": [
+        "Isolation controls data durability. Stronger levels flush each row earlier.",
+        "Isolation validates input types. Stronger levels reject incompatible schemas.",
+        "Isolation controls client permissions. Stronger levels restrict more tables.",
+        "Isolation orders replica updates. Stronger levels guarantee fresh replica reads."
+      ]
+    }
   },
   {
     "question": "What does at-least-once delivery mean for a message consumer?",
@@ -1254,7 +2055,16 @@
     "referenceUrls": [
       "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues.html",
       "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "A message can arrive repeatedly, so processing must tolerate duplicates.",
+      "distractors": [
+        "Processing occurs exactly once even if a message is delivered repeatedly.",
+        "A message arrives in order but may be discarded on a failed acknowledgement.",
+        "A consumer receives at most one copy per message across retries.",
+        "A duplicate can arrive only if the producer changes its message ID."
+      ]
+    }
   },
   {
     "question": "How do read replicas affect read-after-write consistency?",
@@ -1264,7 +2074,16 @@
     "referenceUrls": [
       "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
       "https://www.postgresql.org/docs/current/runtime-config-replication.html"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "An asynchronous replica may still return the pre-write value.",
+      "distractors": [
+        "A primary acknowledgement means all read replicas have applied the write.",
+        "A replica returns a newer value than the primary after an acknowledged write.",
+        "A replica blocks all reads until it has caught up with the primary.",
+        "Read-after-write is guaranteed if the same client reconnects to any replica."
+      ]
+    }
   },
   {
     "question": "What creates a hot partition, and how would you address it?",
@@ -1284,7 +2103,16 @@
     "referenceUrls": [
       "https://www.postgresql.org/docs/current/explicit-locking.html",
       "https://www.postgresql.org/docs/current/transaction-iso.html"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Optimistic checks detect conflicts at write time. Pessimistic locks serialize competing work.",
+      "distractors": [
+        "Optimistic locks serialize readers. Pessimistic versions detect conflicts afterward.",
+        "Optimistic checks guarantee a first-attempt commit. Pessimistic locks retry every write.",
+        "Pessimistic locks detect conflicts only after both writers commit.",
+        "Optimistic checks acquire exclusive locks before reading a version."
+      ]
+    }
   },
   {
     "question": "How do you use a coding assistant without giving up engineering ownership?",
@@ -1384,7 +2212,16 @@
     "referenceUrls": [
       "https://developers.openai.com/api/docs/concepts",
       "https://developers.openai.com/api/docs/guides/text"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "A trained model that generates text by predicting tokens from context",
+      "distractors": [
+        "A vector index that returns the closest stored paragraph for each token",
+        "A grammar engine that generates only statements licensed by factual rules",
+        "A database that retrieves the exact training sentence for every prompt",
+        "A classifier that selects one fixed response category per conversation"
+      ]
+    }
   },
   {
     "question": "What are tokens and a context window?",
@@ -1394,7 +2231,16 @@
     "referenceUrls": [
       "https://developers.openai.com/api/docs/concepts",
       "https://developers.openai.com/api/docs/guides/conversation-state"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Tokens are processing units. The context window bounds the tokens available together.",
+      "distractors": [
+        "Tokens are words. The window limits the number of messages per conversation.",
+        "Tokens are embeddings. The window counts the dimensions of each vector.",
+        "Tokens are characters. The window measures the training dataset’s size.",
+        "Tokens are sentences. The window limits only the final response length."
+      ]
+    }
   },
   {
     "question": "What is an embedding, and what does vector search return?",
@@ -1403,7 +2249,16 @@
     "category": "AI",
     "referenceUrls": [
       "https://developers.openai.com/api/docs/guides/embeddings"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "A vector representation. Search returns nearby items under a similarity metric.",
+      "distractors": [
+        "A unique row identifier. Search returns items with exactly matching IDs.",
+        "A generated summary. Search returns documents containing its exact wording.",
+        "A class probability. Search returns items with identical predicted labels.",
+        "A cryptographic digest. Search returns entries whose source text shares a prefix."
+      ]
+    }
   },
   {
     "question": "What is retrieval-augmented generation (RAG)?",
@@ -1412,7 +2267,16 @@
     "category": "AI",
     "referenceUrls": [
       "https://developers.openai.com/api/docs/guides/retrieval"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Retrieve relevant material at query time and include it in generation context.",
+      "distractors": [
+        "Retrain model weights on each retrieved document before answering.",
+        "Generate a response first and store it as the sole retrieval corpus.",
+        "Use semantic search to return a document verbatim without generation.",
+        "Replace source documents with a larger model trained on the same prompts."
+      ]
+    }
   },
   {
     "question": "How does RAG differ from fine-tuning?",
@@ -1422,7 +2286,16 @@
     "referenceUrls": [
       "https://developers.openai.com/api/docs/guides/retrieval",
       "https://developers.openai.com/api/docs/guides/model-optimization"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "RAG supplies retrieved context. Fine-tuning changes model weights.",
+      "distractors": [
+        "RAG changes model weights. Fine-tuning supplies retrieved context.",
+        "Both update weights, but RAG updates them separately for each query.",
+        "Both add passages to the prompt, but fine-tuning caches the passages.",
+        "Fine-tuning updates the search index. RAG adjusts the model’s output layers."
+      ]
+    }
   },
   {
     "question": "What makes a system an AI agent rather than a chatbot?",
@@ -1431,7 +2304,16 @@
     "category": "AI",
     "referenceUrls": [
       "https://developers.openai.com/tracks/building-agents"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "The model chooses and coordinates actions toward a goal.",
+      "distractors": [
+        "The model stores a long chat history across multiple turns.",
+        "The model generates longer answers by increasing its context window.",
+        "The system offers a chat interface with streaming token output.",
+        "The system always follows a fixed script with no model-selected actions."
+      ]
+    }
   },
   {
     "question": "What is an agent loop, and how do you keep it bounded?",
@@ -1449,7 +2331,16 @@
     "category": "AI",
     "referenceUrls": [
       "https://developers.openai.com/api/docs/guides/function-calling"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "The model proposes structured arguments. The application validates and executes the call.",
+      "distractors": [
+        "The model executes the function when it emits valid arguments.",
+        "The tool schema executes the function before the model chooses it.",
+        "A tool call is proof that its action succeeded on the server.",
+        "The application sends the schema only after the function has already run."
+      ]
+    }
   },
   {
     "question": "What is MCP, and what problem does it solve?",
@@ -1458,7 +2349,16 @@
     "category": "AI",
     "referenceUrls": [
       "https://modelcontextprotocol.io/specification/2026-07-28"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "A protocol for connecting AI applications to external context and tools",
+      "distractors": [
+        "A schema for training language models on private application data",
+        "A model format for packaging tool-enabled weights and embeddings",
+        "A transport for streaming tokens between layers of one language model",
+        "An authorization policy that grants every connected model the same tools"
+      ]
+    }
   },
   {
     "question": "What are the MCP host, client, and server?",
@@ -1467,7 +2367,16 @@
     "category": "AI",
     "referenceUrls": [
       "https://modelcontextprotocol.io/specification/2026-07-28/architecture/index"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "The host runs the app. Each client connects to a server exposing capabilities.",
+      "distractors": [
+        "The server runs the app. Each host connects to a client exposing capabilities.",
+        "The client hosts the model. Each server manages a pool of host applications.",
+        "The host is a prompt. The client is a model. The server is its context window.",
+        "The host executes every tool locally. Servers only relay generated text."
+      ]
+    }
   },
   {
     "question": "How do MCP tools, resources, and prompts differ?",
@@ -1476,7 +2385,16 @@
     "category": "AI",
     "referenceUrls": [
       "https://modelcontextprotocol.io/specification/2026-07-28/server"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Tools perform operations, resources provide data, prompts provide templates.",
+      "distractors": [
+        "Tools provide templates, resources perform operations, prompts provide data.",
+        "Tools provide data snapshots, resources supply prompts, prompts invoke functions.",
+        "Tools define permissions, resources return completions, prompts expose schemas.",
+        "Tools and resources both execute actions, while prompts manage client sessions."
+      ]
+    }
   },
   {
     "question": "How does MCP differ from a REST API?",
@@ -1485,7 +2403,16 @@
     "category": "AI",
     "referenceUrls": [
       "https://modelcontextprotocol.io/specification/2026-07-28"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "REST models application resources. MCP lets AI hosts discover context and capabilities.",
+      "distractors": [
+        "MCP defines resource URLs. REST defines AI tool discovery and invocation.",
+        "REST and MCP differ only in whether their messages contain JSON.",
+        "MCP requires replacing existing REST endpoints before exposing tools.",
+        "REST discovers prompt templates. MCP standardizes an application’s business resources."
+      ]
+    }
   },
   {
     "question": "How would you secure an MCP server or agent tool?",
@@ -1504,7 +2431,16 @@
     "referenceUrls": [
       "https://developers.openai.com/api/docs/guides/agent-builder-safety",
       "https://modelcontextprotocol.io/specification/2026-07-28"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Injection tries to redirect behavior. Hallucination produces unsupported content.",
+      "distractors": [
+        "Injection produces unsupported content. Hallucination redirects tool permissions.",
+        "Injection changes model weights. Hallucination changes the context window.",
+        "Injection is a retrieval miss. Hallucination is an invalid tool schema.",
+        "Injection and hallucination both require malicious user instructions."
+      ]
+    }
   },
   {
     "question": "How would you evaluate a RAG or agent feature?",
@@ -1531,7 +2467,16 @@
     "category": "AI",
     "referenceUrls": [
       "https://developers.openai.com/api/docs/guides/text"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Temperature changes token sampling. Lower values do not verify facts.",
+      "distractors": [
+        "Temperature changes retrieval depth. Lower values return better sources.",
+        "Temperature adjusts context length. Lower values remove irrelevant tokens.",
+        "Temperature sets a factuality threshold. Lower values filter false claims.",
+        "Temperature changes model weights. Lower values reduce training error."
+      ]
+    }
   },
   {
     "question": "How do you derive time and space complexity from a code snippet?",
@@ -1558,7 +2503,16 @@
     "category": "ComputerScience",
     "referenceUrls": [
       "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/problem-solving-notes/"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "O bounds above, Theta tightly, Omega below.",
+      "distractors": [
+        "O bounds tightly, Theta above, Omega below.",
+        "O bounds below, Theta tightly, Omega above.",
+        "O is worst case, Theta average case, Omega best case.",
+        "O is average case, Theta worst case, Omega best case."
+      ]
+    }
   },
   {
     "question": "How do you analyze nested loops when the inner loop depends on the outer loop?",
@@ -1567,7 +2521,16 @@
     "category": "ComputerScience",
     "referenceUrls": [
       "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/problem-solving-notes/"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Sum the inner iteration counts across outer iterations.",
+      "distractors": [
+        "Multiply the two maximum loop bounds to get the exact work.",
+        "Count only the iterations of the loop with the larger bound.",
+        "Add the two maximum loop bounds as if the loops ran sequentially.",
+        "Divide the outer count by the average inner bound."
+      ]
+    }
   },
   {
     "question": "What is amortized complexity?",
@@ -1576,7 +2539,16 @@
     "category": "ComputerScience",
     "referenceUrls": [
       "https://algs4.cs.princeton.edu/cheatsheet/"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Average cost over a sequence, even with occasional expensive operations",
+      "distractors": [
+        "Expected cost of one operation under a random input distribution",
+        "Maximum cost of any one operation in the sequence",
+        "Median cost after discarding unusually expensive operations",
+        "Average wall time of a benchmark across different machines"
+      ]
+    }
   },
   {
     "question": "Compare common sorting algorithms and their trade-offs.",
@@ -1594,7 +2566,16 @@
     "category": "ComputerScience",
     "referenceUrls": [
       "https://algs4.cs.princeton.edu/cheatsheet/"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Equal-key items retain their original relative order.",
+      "distractors": [
+        "Equal-key items occupy their original absolute positions.",
+        "All items move at most once while sorting.",
+        "Already sorted input requires no comparisons.",
+        "Items with unique keys keep their original positions."
+      ]
+    }
   },
   {
     "question": "Why is O(n log n) a lower bound for comparison-based sorting?",
@@ -1603,7 +2584,16 @@
     "category": "ComputerScience",
     "referenceUrls": [
       "https://algs4.cs.princeton.edu/cheatsheet/"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Distinguishing n! orders requires a comparison tree of height Ω(n log n).",
+      "distractors": [
+        "Each element must be compared directly with every other element.",
+        "Each comparison can identify one of n! orders in a single step.",
+        "Sorting requires n levels of partitioning regardless of the algorithm.",
+        "Each element must move log n positions even when it is already sorted."
+      ]
+    }
   },
   {
     "question": "When does binary search work, and what bugs commonly appear?",
@@ -1621,7 +2611,16 @@
     "category": "ComputerScience",
     "referenceUrls": [
       "https://algs4.cs.princeton.edu/cheatsheet/"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Choose an array for fast indexed access and contiguous scans.",
+      "distractors": [
+        "Choose an array for constant-time insertion anywhere without shifting.",
+        "Choose an array when growth must never move existing elements.",
+        "Choose an array for constant-time deletion by value without a lookup.",
+        "Choose an array to preserve stable element addresses through every resize."
+      ]
+    }
   },
   {
     "question": "How does a hash table work, and what affects its complexity?",
@@ -1630,7 +2629,16 @@
     "category": "ComputerScience",
     "referenceUrls": [
       "https://algs4.cs.princeton.edu/30searching/"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Hash to a slot or bucket. Collisions and load influence lookup cost.",
+      "distractors": [
+        "Hash directly to a unique slot. Distinct keys cannot collide.",
+        "Order keys by hash and binary-search the whole table on every lookup.",
+        "Use equality to locate a bucket, then hash only to verify the found key.",
+        "Higher load always shortens probes because fewer slots remain empty."
+      ]
+    }
   },
   {
     "question": "When would you use a Set instead of repeatedly searching an array?",
@@ -1639,7 +2647,16 @@
     "category": "ComputerScience",
     "referenceUrls": [
       "https://algs4.cs.princeton.edu/30searching/"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Repeated membership checks can repay the set’s construction cost.",
+      "distractors": [
+        "Sets improve membership by binary-searching values in sorted order.",
+        "Sets preserve duplicates and locate each occurrence in constant time.",
+        "Constructing a set is constant time even if every input must be read.",
+        "Sets offer constant-time positional access to matching elements."
+      ]
+    }
   },
   {
     "question": "What are the differences between a stack and a queue?",
@@ -1648,7 +2665,16 @@
     "category": "ComputerScience",
     "referenceUrls": [
       "https://algs4.cs.princeton.edu/cheatsheet/"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Stack removes the newest item. Queue removes the oldest.",
+      "distractors": [
+        "Stack removes the oldest item. Queue removes the newest.",
+        "Stack removes the largest item. Queue removes the oldest.",
+        "Stack removes the newest item. Queue removes the smallest.",
+        "Both remove the oldest item but insert at different ends."
+      ]
+    }
   },
   {
     "question": "What is a heap, and when is a priority queue useful?",
@@ -1657,7 +2683,16 @@
     "category": "ComputerScience",
     "referenceUrls": [
       "https://algs4.cs.princeton.edu/cheatsheet/"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "A binary heap exposes the extreme priority at its root for fast selection.",
+      "distractors": [
+        "A binary heap keeps all items in a globally sorted traversal order.",
+        "A binary heap provides constant-time lookup by any item’s priority.",
+        "A binary heap stores keys below every node in insertion order.",
+        "A binary heap makes both minimum and maximum available at the root."
+      ]
+    }
   },
   {
     "question": "What is the difference between a binary search tree and a balanced search tree?",
@@ -1666,7 +2701,16 @@
     "category": "ComputerScience",
     "referenceUrls": [
       "https://algs4.cs.princeton.edu/30searching/"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "A BST orders keys. Balancing also bounds height for efficient searches.",
+      "distractors": [
+        "A balanced BST stores keys by insertion time rather than key order.",
+        "Every BST has logarithmic height. Balancing only speeds traversal.",
+        "Balancing requires every node to have two children at all times.",
+        "An ordinary BST allows searches only at leaves. Balancing also searches internal nodes."
+      ]
+    }
   },
   {
     "question": "How does union-find help solve connectivity problems?",
@@ -1675,7 +2719,16 @@
     "category": "ComputerScience",
     "referenceUrls": [
       "https://algs4.cs.princeton.edu/15uf/"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Union merges sets. Find identifies a representative for connectivity checks.",
+      "distractors": [
+        "Union records a path. Find returns the shortest route between nodes.",
+        "Union removes edges. Find recomputes the affected components.",
+        "Union sorts components. Find returns their topological order.",
+        "Union merges adjacency lists. Find enumerates every path between nodes."
+      ]
+    }
   },
   {
     "question": "How do breadth-first search and depth-first search differ?",
@@ -1684,7 +2737,16 @@
     "category": "ComputerScience",
     "referenceUrls": [
       "https://algs4.cs.princeton.edu/cheatsheet/"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "BFS explores layers. DFS follows a branch before backtracking.",
+      "distractors": [
+        "BFS follows a branch. DFS explores layers in increasing distance.",
+        "Both explore distance layers, but DFS reverses each layer’s order.",
+        "DFS guarantees shortest unweighted paths. BFS guarantees discovery only.",
+        "BFS uses a stack of siblings. DFS requires a priority queue of distances."
+      ]
+    }
   },
   {
     "question": "What is topological sorting, and when is it possible?",
@@ -1693,7 +2755,16 @@
     "category": "ComputerScience",
     "referenceUrls": [
       "https://algs4.cs.princeton.edu/42digraph/"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Order vertices so prerequisites precede dependents. This requires a directed acyclic graph.",
+      "distractors": [
+        "Order vertices by degree. This requires every vertex to be reachable from one root.",
+        "Order vertices by distance. This requires equal edge weights.",
+        "Order vertices by discovery time. This requires an undirected connected graph.",
+        "Order vertices by component size. This requires every vertex to lie on a cycle."
+      ]
+    }
   },
   {
     "question": "When would you use an adjacency list versus an adjacency matrix?",
@@ -1702,7 +2773,16 @@
     "category": "ComputerScience",
     "referenceUrls": [
       "https://algs4.cs.princeton.edu/cheatsheet/"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Lists suit sparse graphs. Matrices use quadratic space and enable direct edge lookup.",
+      "distractors": [
+        "Matrices suit sparse graphs because they store only the present edges.",
+        "Lists use quadratic space. Matrices scale with the actual edge count.",
+        "Matrices enumerate neighbors in time proportional only to their degree.",
+        "Lists guarantee constant-time edge lookup regardless of degree or representation."
+      ]
+    }
   },
   {
     "question": "What makes a recursive algorithm correct, and how can recursion fail?",
@@ -1711,7 +2791,16 @@
     "category": "ComputerScience",
     "referenceUrls": [
       "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/problem-solving-notes/"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Handle base cases and make progress toward them within the available stack.",
+      "distractors": [
+        "Use a base case anywhere in the function and each call will reach it.",
+        "Return the recursive result directly to guarantee bounded stack use.",
+        "Repeat the same input until the runtime recognizes the repeated call.",
+        "Allocate a fresh stack frame to guarantee termination on finite input."
+      ]
+    }
   },
   {
     "question": "How do you recognize and solve a dynamic programming problem?",
@@ -1721,7 +2810,16 @@
     "referenceUrls": [
       "https://ocw.mit.edu/courses/6-s095-programming-for-the-puzzled-january-iap-2018/8706beaa535711f0af45ce2e86f3c9c2_MIT6_S095IAP18_Puzzle_11.pdf",
       "https://cp-algorithms.com/dynamic_programming/intro-to-dp.html"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Express overlapping subproblems as a recurrence and reuse their solutions.",
+      "distractors": [
+        "Commit to the locally best move without revisiting earlier choices.",
+        "Split into disjoint subproblems and discard every subresult after use.",
+        "Enumerate all complete candidates and cache only the final winner.",
+        "Choose a traversal order that avoids defining any subproblem state."
+      ]
+    }
   },
   {
     "question": "What is the NAND truth table, and why is NAND called functionally complete?",
@@ -1730,7 +2828,16 @@
     "category": "ComputerScience",
     "referenceUrls": [
       "https://www.nand2tetris.org/project01"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Only 11 gives 0. NAND alone can implement every Boolean function.",
+      "distractors": [
+        "Only 00 gives 0. NAND alone can implement every Boolean function.",
+        "Only 11 gives 1. NAND alone can implement every Boolean function.",
+        "Equal inputs give 0. Combining NANDs only reproduces parity.",
+        "Only 11 gives 0. NAND needs a separate NOT gate for inversion."
+      ]
+    }
   },
   {
     "question": "How do XOR and OR differ?",
@@ -1739,7 +2846,16 @@
     "category": "ComputerScience",
     "referenceUrls": [
       "https://www.nand2tetris.org/project01"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Both accept exactly one true input. Only OR also accepts two true inputs.",
+      "distractors": [
+        "Both accept two true inputs. Only XOR accepts one true input.",
+        "Both reject two false inputs. Only XOR accepts two true inputs.",
+        "XOR accepts equal inputs. OR accepts unequal inputs only.",
+        "OR and XOR agree on equal inputs and differ on unequal inputs."
+      ]
+    }
   },
   {
     "question": "What are De Morgan's laws?",
@@ -1748,7 +2864,16 @@
     "category": "ComputerScience",
     "referenceUrls": [
       "https://www.nand2tetris.org/project01"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Negate both operands and swap AND with OR.",
+      "distractors": [
+        "Negate both operands and keep the original operator.",
+        "Swap AND with OR and leave both operands unchanged.",
+        "Negate only the first operand and swap AND with OR.",
+        "Negate only the second operand and keep the original operator."
+      ]
+    }
   },
   {
     "question": "How do logical operators differ from bitwise operators?",
@@ -1757,7 +2882,16 @@
     "category": "ComputerScience",
     "referenceUrls": [
       "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Bitwise_AND"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Logical operators test truth values. Bitwise operators combine individual bits.",
+      "distractors": [
+        "Logical operators compare bits. Bitwise operators test overall truth values.",
+        "Both short-circuit, but bitwise operators return integers.",
+        "Both combine individual bits, but logical operators coerce the final result.",
+        "Bitwise operators skip their right operand when the left value is zero."
+      ]
+    }
   },
   {
     "question": "How do process and thread differ?",
@@ -1766,7 +2900,16 @@
     "category": "ComputerScience",
     "referenceUrls": [
       "https://pages.cs.wisc.edu/~remzi/OSTEP/"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Processes isolate address spaces. Threads within a process share one.",
+      "distractors": [
+        "Threads isolate address spaces. Processes in a program share one.",
+        "Threads share call stacks. Each thread owns a separate process heap.",
+        "Processes share globals by default. Threads exchange globals only through IPC.",
+        "A process is one scheduled instruction stream. A thread contains several processes."
+      ]
+    }
   },
   {
     "question": "How do concurrency and parallelism differ?",
@@ -1775,7 +2918,16 @@
     "category": "ComputerScience",
     "referenceUrls": [
       "https://pages.cs.wisc.edu/~remzi/OSTEP/"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Concurrent tasks overlap in progress. Parallel tasks execute simultaneously.",
+      "distractors": [
+        "Concurrent tasks execute simultaneously. Parallel tasks just overlap in progress.",
+        "Both require separate CPU cores, but only concurrency supports I/O waits.",
+        "Parallel tasks must be independent. Concurrent tasks must share memory.",
+        "Concurrency means sequential completion. Parallelism means interleaved execution."
+      ]
+    }
   },
   {
     "question": "What is a race condition, and how do you prevent one?",
@@ -1793,7 +2945,16 @@
     "category": "ComputerScience",
     "referenceUrls": [
       "https://pages.cs.wisc.edu/~remzi/OSTEP/"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "The stack tracks active calls. The heap holds dynamically allocated objects.",
+      "distractors": [
+        "The heap tracks active calls. The stack holds dynamically allocated objects.",
+        "The stack stores immutable data. The heap stores mutable data.",
+        "The stack is shared across threads. The heap belongs to each individual call.",
+        "The stack holds all objects until return. The heap stores only function arguments."
+      ]
+    }
   },
   {
     "question": "What is cache locality, and why do data layout and access patterns matter?",
@@ -1802,7 +2963,16 @@
     "category": "ComputerScience",
     "referenceUrls": [
       "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/problem-solving-notes/"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Reusing nearby or recently accessed data can reduce cache misses.",
+      "distractors": [
+        "Spreading adjacent accesses across cache lines increases useful locality.",
+        "Cache locality improves only when the algorithm’s Big O bound improves.",
+        "Sorting data by value guarantees locality regardless of access order.",
+        "Locality means every access in a loop uses the same physical address."
+      ]
+    }
   },
   {
     "question": "How do TCP and UDP differ?",
@@ -1812,7 +2982,16 @@
     "referenceUrls": [
       "https://www.rfc-editor.org/rfc/rfc9293.html",
       "https://www.rfc-editor.org/rfc/rfc768.html"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "TCP provides an ordered byte stream. UDP preserves datagrams without delivery guarantees.",
+      "distractors": [
+        "TCP preserves message boundaries. UDP provides an ordered byte stream.",
+        "Both guarantee delivery, but only UDP preserves the sender’s ordering.",
+        "UDP guarantees order within a connection. TCP guarantees order only per packet.",
+        "TCP preserves packet boundaries. UDP retransmits missing datagrams automatically."
+      ]
+    }
   },
   {
     "question": "What does idempotency mean, and why does it matter for retries?",
@@ -1821,7 +3000,16 @@
     "category": "ComputerScience",
     "referenceUrls": [
       "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "Repeating the request has the same intended effect as applying it once.",
+      "distractors": [
+        "Repeating the request always returns exactly the same response body.",
+        "The operation succeeds once and rejects every subsequent request.",
+        "The server guarantees that the handler executes exactly once.",
+        "The request performs no writes and cannot affect server state."
+      ]
+    }
   },
   {
     "question": "Design a URL shortener for a service with much more traffic for redirects than link creation.",
@@ -1907,7 +3095,16 @@
     "category": "Backend",
     "referenceUrls": [
       "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods"
-    ]
+    ],
+    "multipleChoice": {
+      "correct": "GET reads, POST submits, PUT replaces, PATCH partially updates, DELETE removes.",
+      "distractors": [
+        "GET reads, POST submits, PUT partially updates, PATCH replaces, DELETE removes.",
+        "GET reads, POST replaces, PUT submits arbitrary actions, PATCH partially updates, DELETE removes.",
+        "GET reads, POST partially updates, PUT removes, PATCH replaces, DELETE submits.",
+        "GET reads, POST submits, PUT replaces, PATCH removes, DELETE partially updates."
+      ]
+    }
   },
   {
     "question": "How should the frontend decide what to show or retry after an HTTP error?",
@@ -1925,195 +3122,447 @@
     "shortAnswer": "hi 5 is logged five times after about one second.",
     "longAnswer": "The loop uses var, so all five callbacks close over the same function-scoped i binding. The loop finishes and increments i to 5 before the timers run, so each callback reads 5 and logs hi 5. Each timer is scheduled with a 1000 millisecond delay.",
     "category": "JavascriptCode",
-    "referenceUrls": []
+    "referenceUrls": [],
+    "multipleChoice": {
+      "correct": "hi 5 five times",
+      "distractors": [
+        "hi 0 through hi 4",
+        "hi 1 through hi 5",
+        "hi 4 five times",
+        "hi 0 five times"
+      ]
+    }
   },
   {
     "question": "for (let i = 0; i < 5; i++) {\n  setTimeout(() => console.log(\"hi \" + i), 1000);\n}",
     "shortAnswer": "hi 0 through hi 4 are logged in order after the timers fire.",
     "longAnswer": "The loop declares i with let, which creates a separate binding for each loop iteration. Each callback therefore remembers that iteration's value instead of sharing one variable that has advanced to 5. The timers use the same delay, so Node logs the values in scheduling order.",
     "category": "JavascriptCode",
-    "referenceUrls": []
+    "referenceUrls": [],
+    "multipleChoice": {
+      "correct": "hi 0 through hi 4",
+      "distractors": [
+        "hi 5 five times",
+        "hi 1 through hi 5",
+        "hi 4 five times",
+        "hi 0 five times"
+      ]
+    }
   },
   {
     "question": "function readScore() {\n  console.log(score);\n  var score = 90;\n  console.log(score);\n}\nreadScore();",
     "shortAnswer": "It logs undefined and then 90.",
     "longAnswer": "Inside the function, the var declaration is hoisted and initialized to undefined before the function body runs. The assignment to 90 stays at its original location, so the first log sees undefined and the second sees 90.",
     "category": "JavascriptCode",
-    "referenceUrls": []
+    "referenceUrls": [],
+    "multipleChoice": {
+      "correct": "undefined, then 90",
+      "distractors": [
+        "ReferenceError before either value",
+        "90, then 90",
+        "null, then 90",
+        "undefined, then undefined"
+      ]
+    }
   },
   {
     "question": "try {\n  console.log(score);\n} catch (error) {\n  console.log(error.name);\n}\nlet score = 3;\nconsole.log(score);",
     "shortAnswer": "It logs ReferenceError and then 3.",
     "longAnswer": "The let binding exists from the start of its block but is uninitialized until its declaration executes. Reading score before that point throws a ReferenceError in the temporal dead zone, which the catch block logs. Execution then reaches the declaration and logs 3.",
     "category": "JavascriptCode",
-    "referenceUrls": []
+    "referenceUrls": [],
+    "multipleChoice": {
+      "correct": "ReferenceError, then 3",
+      "distractors": [
+        "undefined, then 3",
+        "null, then 3",
+        "TypeError, then 3",
+        "3, then 3"
+      ]
+    }
   },
   {
     "question": "console.log(\"start\");\nsetTimeout(() => console.log(\"timer\"), 0);\nPromise.resolve().then(() => console.log(\"promise\"));\nconsole.log(\"end\");",
     "shortAnswer": "It logs start, end, promise, then timer.",
     "longAnswer": "The first two logs run synchronously in source order. Promise callbacks run as microtasks after the current JavaScript task finishes, while setTimeout schedules a later timer task. Node therefore logs promise before timer even though the timer was registered first.",
     "category": "JavascriptCode",
-    "referenceUrls": []
+    "referenceUrls": [],
+    "multipleChoice": {
+      "correct": "start, end, promise, timer",
+      "distractors": [
+        "start, promise, end, timer",
+        "start, end, timer, promise",
+        "start, timer, promise, end",
+        "start, promise, timer, end"
+      ]
+    }
   },
   {
     "question": "async function run() {\n  console.log(\"A\");\n  await Promise.resolve();\n  console.log(\"B\");\n}\n\nconsole.log(\"C\");\nrun();\nconsole.log(\"D\");",
     "shortAnswer": "It logs C, A, D, then B.",
     "longAnswer": "The top-level log C runs first. Calling run logs A before it reaches await; awaiting an already resolved promise still suspends the async function and schedules its continuation. The caller continues and logs D, then the continuation resumes and logs B.",
     "category": "JavascriptCode",
-    "referenceUrls": []
+    "referenceUrls": [],
+    "multipleChoice": {
+      "correct": "C, A, D, B",
+      "distractors": [
+        "C, D, A, B",
+        "C, A, B, D",
+        "A, C, D, B",
+        "C, B, A, D"
+      ]
+    }
   },
   {
     "question": "Promise.resolve(2)\n  .then((value) => value * 3)\n  .then((value) => console.log(value));\nconsole.log(\"sync\");",
     "shortAnswer": "It logs sync and then 6.",
     "longAnswer": "Promise.resolve(2) creates a fulfilled promise, and the then callbacks are queued to run after the current synchronous JavaScript finishes. The first callback multiplies 2 by 3 and passes 6 to the next callback. The synchronous log therefore appears before 6.",
     "category": "JavascriptCode",
-    "referenceUrls": []
+    "referenceUrls": [],
+    "multipleChoice": {
+      "correct": "sync, then 6",
+      "distractors": [
+        "6, then sync",
+        "sync, then 2",
+        "sync, then undefined",
+        "sync, then a pending Promise"
+      ]
+    }
   },
   {
     "question": "function createCounter() {\n  let count = 0;\n  return () => ++count;\n}\n\nconst counter = createCounter();\nconsole.log(counter());\nconsole.log(counter());",
     "shortAnswer": "It logs 1 and then 2.",
     "longAnswer": "createCounter creates a local count binding and returns a function that closes over it. The binding remains available after createCounter returns, and each call to counter increments the same value before returning it.",
     "category": "JavascriptCode",
-    "referenceUrls": []
+    "referenceUrls": [],
+    "multipleChoice": {
+      "correct": "1, then 2",
+      "distractors": [
+        "0, then 1",
+        "1, then 1",
+        "0, then 0",
+        "2, then 2"
+      ]
+    }
   },
   {
     "question": "const original = { preferences: { theme: \"dark\" } };\nconst copy = { ...original };\ncopy.preferences.theme = \"light\";\nconsole.log(original.preferences.theme);\nconsole.log(copy === original);",
     "shortAnswer": "It logs light and then false.",
     "longAnswer": "Object spread makes a shallow copy: copy is a new outer object, but its nested preferences property still points to the same object as original.preferences. Changing the nested theme through copy is visible through original, while the two outer objects are not identical.",
     "category": "JavascriptCode",
-    "referenceUrls": []
+    "referenceUrls": [],
+    "multipleChoice": {
+      "correct": "light, then false",
+      "distractors": [
+        "dark, then false",
+        "light, then true",
+        "dark, then true",
+        "undefined, then false"
+      ]
+    }
   },
   {
     "question": "console.log(\"5\" + 2);\nconsole.log(\"5\" - 2);",
     "shortAnswer": "It logs 52 and then 3.",
     "longAnswer": "When one operand of + is a string, JavaScript converts the other operand to a string and concatenates them, producing 52. The subtraction operator instead converts the string operand to a number, so 5 minus 2 produces 3.",
     "category": "JavascriptCode",
-    "referenceUrls": []
+    "referenceUrls": [],
+    "multipleChoice": {
+      "correct": "52, then 3",
+      "distractors": [
+        "7, then 3",
+        "52, then NaN",
+        "7, then NaN",
+        "52, then 52"
+      ]
+    }
   },
   {
     "question": "const values = [1, 2, 3];\nconst result = values.map((value) => value * 2).filter((value) => value > 2);\nconsole.log(result);",
     "shortAnswer": "It logs [4, 6].",
     "longAnswer": "map calls its function for each element and creates a new array containing the doubled values 2, 4, and 6. filter then keeps only the values greater than 2, so the final array is [4, 6].",
     "category": "JavascriptCode",
-    "referenceUrls": []
+    "referenceUrls": [],
+    "multipleChoice": {
+      "correct": "[4, 6]",
+      "distractors": [
+        "[2, 4, 6]",
+        "[6]",
+        "[2, 3]",
+        "[4]"
+      ]
+    }
   },
   {
     "question": "const account = {\n  balance: 10,\n  readBalance() {\n    return this.balance;\n  },\n};\nconst otherAccount = { balance: 25 };\nconst read = account.readBalance;\nconsole.log(account.readBalance());\nconsole.log(read.call(otherAccount));",
     "shortAnswer": "It logs 10 and then 25.",
     "longAnswer": "Calling account.readBalance as a method makes account the value of this, so it returns 10. Extracting the function removes that receiver, but call explicitly supplies otherAccount as this, so the detached call returns 25.",
     "category": "JavascriptCode",
-    "referenceUrls": []
+    "referenceUrls": [],
+    "multipleChoice": {
+      "correct": "10, then 25",
+      "distractors": [
+        "10, then 10",
+        "25, then 25",
+        "10, then undefined",
+        "undefined, then 25"
+      ]
+    }
   },
   {
     "question": "const { limit = 10 } = { limit: undefined };\nconst { pageSize = 20 } = { pageSize: null };\nconsole.log(limit);\nconsole.log(pageSize);",
     "shortAnswer": "It logs 10 and then null.",
     "longAnswer": "A destructuring default is used when the property value is undefined or absent, so limit receives 10. The pageSize property is explicitly null, which does not trigger its default initializer, so the second log prints null.",
     "category": "JavascriptCode",
-    "referenceUrls": []
+    "referenceUrls": [],
+    "multipleChoice": {
+      "correct": "10, then null",
+      "distractors": [
+        "10, then 20",
+        "undefined, then null",
+        "undefined, then 20",
+        "10, then undefined"
+      ]
+    }
   },
   {
     "question": "const slow = new Promise((resolve) => setTimeout(() => resolve(\"first\"), 20));\nconst fast = new Promise((resolve) => setTimeout(() => resolve(\"second\"), 0));\n\nPromise.all([slow, fast]).then((values) => console.log(values));",
     "shortAnswer": "It logs [ 'first', 'second' ].",
     "longAnswer": "The second promise settles first, but Promise.all returns fulfillment values in input order and fulfills after both promises complete.",
     "category": "JavascriptCode",
-    "referenceUrls": []
+    "referenceUrls": [],
+    "multipleChoice": {
+      "correct": "['first', 'second']",
+      "distractors": [
+        "['second', 'first']",
+        "['second']",
+        "['first']",
+        "[undefined, undefined]"
+      ]
+    }
   },
   {
     "question": "Promise.any([\n  Promise.reject(\"offline\"),\n  Promise.resolve(\"ready\"),\n]).then((value) => console.log(value));",
     "shortAnswer": "It logs ready.",
     "longAnswer": "Promise.any fulfills with the first input promise that fulfills, so the earlier rejection does not prevent the fulfilled promise from supplying the result.",
     "category": "JavascriptCode",
-    "referenceUrls": []
+    "referenceUrls": [],
+    "multipleChoice": {
+      "correct": "ready",
+      "distractors": [
+        "offline",
+        "AggregateError",
+        "['ready']",
+        "An unhandled rejection"
+      ]
+    }
   },
   {
     "question": "Promise.resolve(4)\n  .then(() => {\n    throw new Error(\"bad\");\n  })\n  .catch((error) => error.message.toUpperCase())\n  .then((value) => console.log(value));",
     "shortAnswer": "It logs BAD.",
     "longAnswer": "Throwing in the first then rejects the chain. The catch handler converts the error into the fulfilled value BAD, which the next then logs.",
     "category": "JavascriptCode",
-    "referenceUrls": []
+    "referenceUrls": [],
+    "multipleChoice": {
+      "correct": "BAD",
+      "distractors": [
+        "Error: bad",
+        "4",
+        "undefined",
+        "An uncaught Error"
+      ]
+    }
   },
   {
     "question": "Promise.resolve(\"saved\")\n  .finally(() => \"ignored\")\n  .then((value) => console.log(value));",
     "shortAnswer": "It logs saved.",
     "longAnswer": "The callback passed to finally runs during settlement, but its ordinary return value does not replace the original fulfillment value.",
     "category": "JavascriptCode",
-    "referenceUrls": []
+    "referenceUrls": [],
+    "multipleChoice": {
+      "correct": "saved",
+      "distractors": [
+        "ignored",
+        "undefined",
+        "null",
+        "['saved', 'ignored']"
+      ]
+    }
   },
   {
     "question": "async function run() {\n  const result = await [1, 2].forEach(async (value) => value * 2);\n  console.log(result);\n}\nrun();",
     "shortAnswer": "It logs undefined.",
     "longAnswer": "forEach returns undefined and does not collect or await the promises returned by its callbacks, so awaiting its result still produces undefined.",
     "category": "JavascriptCode",
-    "referenceUrls": []
+    "referenceUrls": [],
+    "multipleChoice": {
+      "correct": "undefined",
+      "distractors": [
+        "[2, 4]",
+        "[1, 2]",
+        "[Promise, Promise]",
+        "TypeError"
+      ]
+    }
   },
   {
     "question": "let total = 0;\nfor (let n = 1; n <= 6; n++) {\n  if (n % 2 === 0) continue;\n  total += n;\n}\nconsole.log(total);",
     "shortAnswer": "It logs 9.",
     "longAnswer": "continue skips the rest of the current iteration and proceeds to the loop update, so only 1, 3, and 5 are added to total.",
     "category": "JavascriptCode",
-    "referenceUrls": []
+    "referenceUrls": [],
+    "multipleChoice": {
+      "correct": "9",
+      "distractors": [
+        "12",
+        "21",
+        "6",
+        "1"
+      ]
+    }
   },
   {
     "question": "let count = 0;\nouter: for (let row = 1; row <= 3; row++) {\n  for (let col = 1; col <= 3; col++) {\n    count++;\n    if (row === 2 && col === 2) break outer;\n  }\n}\nconsole.log(count);",
     "shortAnswer": "It logs 5.",
     "longAnswer": "The label makes break exit both loops when row and col are both 2. The count reaches five before control moves past the labeled loop.",
     "category": "JavascriptCode",
-    "referenceUrls": []
+    "referenceUrls": [],
+    "multipleChoice": {
+      "correct": "5",
+      "distractors": [
+        "4",
+        "6",
+        "7",
+        "9"
+      ]
+    }
   },
   {
     "question": "const values = [2, 4, 6, 7];\nfor (let i = 0; i < values.length; i++) {\n  if (values[i] % 2 === 0) values.splice(i, 1);\n}\nconsole.log(values);",
     "shortAnswer": "It logs [ 4, 7 ].",
     "longAnswer": "After splice removes the value at the current index, the next value shifts into that index. The loop then increments i and skips the shifted value.",
     "category": "JavascriptCode",
-    "referenceUrls": []
+    "referenceUrls": [],
+    "multipleChoice": {
+      "correct": "[4, 7]",
+      "distractors": [
+        "[7]",
+        "[2, 7]",
+        "[6, 7]",
+        "[4, 6, 7]"
+      ]
+    }
   },
   {
     "question": "const values = [10, , 30];\nconst fromLoop = [];\nfor (const value of values) fromLoop.push(value);\nconst fromForEach = [];\nvalues.forEach((value) => fromForEach.push(value));\nconsole.log(fromLoop);\nconsole.log(fromForEach);",
     "shortAnswer": "It logs [ 10, undefined, 30 ], then [ 10, 30 ].",
     "longAnswer": "The array hole is read as undefined by for...of, while forEach skips the missing index and invokes its callback only for assigned elements.",
     "category": "JavascriptCode",
-    "referenceUrls": []
+    "referenceUrls": [],
+    "multipleChoice": {
+      "correct": "[10, undefined, 30], then [10, 30]",
+      "distractors": [
+        "[10, 30], then [10, undefined, 30]",
+        "[10, 30], then [10, 30]",
+        "[10, undefined, 30], then [10, undefined, 30]",
+        "[10, null, 30], then [10, null, 30]"
+      ]
+    }
   },
   {
     "question": "function* steps() {\n  yield \"start\";\n  return \"done\";\n}\nconsole.log([...steps()]);",
     "shortAnswer": "It logs [ 'start' ].",
     "longAnswer": "The spread operator collects values yielded by the generator. Its final return value marks completion and is not included among the iterated values.",
     "category": "JavascriptCode",
-    "referenceUrls": []
+    "referenceUrls": [],
+    "multipleChoice": {
+      "correct": "['start']",
+      "distractors": [
+        "['start', 'done']",
+        "['done']",
+        "['start', undefined]",
+        "[]"
+      ]
+    }
   },
   {
     "question": "const values = [\"b\", \"a\", \"b\", \"c\", \"a\"];\nconsole.log([...new Set(values)]);",
     "shortAnswer": "It logs [ 'b', 'a', 'c' ].",
     "longAnswer": "A Set keeps one copy of each value and iterates in insertion order, so the first occurrence of each string determines its position.",
     "category": "JavascriptCode",
-    "referenceUrls": []
+    "referenceUrls": [],
+    "multipleChoice": {
+      "correct": "['b', 'a', 'c']",
+      "distractors": [
+        "['a', 'b', 'c']",
+        "['b', 'c', 'a']",
+        "['b', 'a', 'b', 'c', 'a']",
+        "['c']"
+      ]
+    }
   },
   {
     "question": "const numbers = [3, 12, 4];\nconsole.log(numbers.sort());\nconsole.log(numbers.sort((a, b) => a - b));",
     "shortAnswer": "It logs [ 12, 3, 4 ], then [ 3, 4, 12 ].",
     "longAnswer": "Without a comparator, sort compares string representations. sort mutates the array, and the numeric comparator orders its values by subtraction.",
     "category": "JavascriptCode",
-    "referenceUrls": []
+    "referenceUrls": [],
+    "multipleChoice": {
+      "correct": "[12, 3, 4], then [3, 4, 12]",
+      "distractors": [
+        "[3, 4, 12], then [3, 4, 12]",
+        "[3, 12, 4], then [3, 4, 12]",
+        "[12, 4, 3], then [3, 4, 12]",
+        "[12, 3, 4], then [12, 4, 3]"
+      ]
+    }
   },
   {
     "question": "const votes = [\"yes\", \"no\", \"yes\", \"yes\"];\nconst counts = new Map();\nfor (const vote of votes) {\n  counts.set(vote, (counts.get(vote) ?? 0) + 1);\n}\nconsole.log([...counts]);",
     "shortAnswer": "It logs [ [ 'yes', 3 ], [ 'no', 1 ] ].",
     "longAnswer": "Each loop iteration increments the count for that vote. Spreading the Map produces its entries in the order each key was first inserted.",
     "category": "JavascriptCode",
-    "referenceUrls": []
+    "referenceUrls": [],
+    "multipleChoice": {
+      "correct": "[['yes', 3], ['no', 1]]",
+      "distractors": [
+        "[['no', 1], ['yes', 3]]",
+        "[['yes', 2], ['no', 0]]",
+        "[['yes', 1], ['no', 1]]",
+        "[['yes', 3], ['no', 3]]"
+      ]
+    }
   },
   {
     "question": "function findPair(numbers, target) {\n  const seen = new Map();\n  for (let index = 0; index < numbers.length; index++) {\n    const value = numbers[index];\n    const needed = target - value;\n    if (seen.has(needed)) return [seen.get(needed), index];\n    seen.set(value, index);\n  }\n  return [];\n}\nconsole.log(findPair([4, 7, 1, 9], 10));",
     "shortAnswer": "It logs [ 2, 3 ].",
     "longAnswer": "The Map stores values already visited and their indices. For each number, the function checks whether its complement was seen, finding 1 and 9 at indices 2 and 3.",
     "category": "JavascriptCode",
-    "referenceUrls": []
+    "referenceUrls": [],
+    "multipleChoice": {
+      "correct": "[2, 3]",
+      "distractors": [
+        "[1, 9]",
+        "[0, 3]",
+        "[3, 2]",
+        "[]"
+      ]
+    }
   },
   {
     "question": "function flatten(items) {\n  return items.reduce(\n    (result, item) => result.concat(Array.isArray(item) ? flatten(item) : item),\n    [],\n  );\n}\nconsole.log(flatten([1, [2, [3]], 4]));",
     "shortAnswer": "It logs [ 1, 2, 3, 4 ].",
     "longAnswer": "The reducer appends scalar items directly and recursively flattens nested arrays before appending them, producing one flat result array.",
     "category": "JavascriptCode",
-    "referenceUrls": []
+    "referenceUrls": [],
+    "multipleChoice": {
+      "correct": "[1, 2, 3, 4]",
+      "distractors": [
+        "[1, 2, [3], 4]",
+        "[1, [2, [3]], 4]",
+        "[[1], [2], [3], [4]]",
+        "[1, 2, 4]"
+      ]
+    }
   }
 ]

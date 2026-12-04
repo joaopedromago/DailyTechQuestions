@@ -1,7 +1,8 @@
+import { newPractice, isPractice } from '@/features/questions/practice';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
-import { questionCategories, type Question } from '@/data/questions';
+import { questionCategories, questions, isQuestion, upgradeQuestion } from '@/data/questions';
 import { getQuestionCheckKey } from '@/features/questions/question-check-utils';
 
 import {
@@ -24,36 +25,45 @@ function isDayKey(value: unknown): value is string {
   return Number.isFinite(time) && new Date(time).toISOString().startsWith(value);
 }
 
-function isQuestion(value: unknown): value is Question {
-  return (
-    isObject(value) &&
-    typeof value.question === 'string' &&
-    typeof value.category === 'string' &&
-    typeof value.shortAnswer === 'string' &&
-    typeof value.longAnswer === 'string' &&
-    Array.isArray(value.referenceUrls) &&
-    value.referenceUrls.every((url) => typeof url === 'string')
-  );
-}
-
-function parseSession(value: unknown): DailyStudyData['session'] {
+function parseSession(
+  value: unknown,
+  version: number,
+  settings: DailyChallengeSettings,
+): DailyStudyData['session'] {
   if (value === null) return null;
   if (
     !isObject(value) ||
     !isDayKey(value.day) ||
     !Array.isArray(value.questions) ||
-    value.questions.length < 1 ||
+    !value.questions.length ||
     !value.questions.every(isQuestion) ||
-    new Set(value.questions.map(getQuestionCheckKey)).size !== value.questions.length ||
-    typeof value.reviewedCount !== 'number' ||
-    !Number.isInteger(value.reviewedCount) ||
-    value.reviewedCount < 0 ||
-    value.reviewedCount >= value.questions.length
+    new Set(value.questions.map(getQuestionCheckKey)).size !== value.questions.length
   ) {
     throw new Error('Invalid daily challenge session.');
   }
-
-  return { day: value.day, questions: value.questions, reviewedCount: value.reviewedCount };
+  if (version === 3) {
+    if (
+      !value.questions.every((q) => q.multipleChoice) ||
+      !isPractice(value.questions, value.practice)
+    )
+      throw new Error('Invalid daily practice progress.');
+    return { day: value.day, questions: value.questions, practice: value.practice };
+  }
+  const retained = value.questions.map(upgradeQuestion).filter((q) => q.multipleChoice);
+  const keys = new Set(retained.map(getQuestionCheckKey));
+  // Older snapshots record the sampled categories, but not the settings at start.
+  const categories = new Set(value.questions.map((q) => q.category));
+  const pool = questions.filter((q) => q.multipleChoice && !keys.has(getQuestionCheckKey(q)));
+  const replacements = [
+    ...pool.filter((q) => categories.has(q.category)),
+    ...pool.filter(
+      (q) => !categories.has(q.category) && settings.selectedCategories.includes(q.category),
+    ),
+  ];
+  const upgraded = retained.concat(replacements.slice(0, value.questions.length - retained.length));
+  return upgraded.length
+    ? { day: value.day, questions: upgraded, practice: newPractice(upgraded) }
+    : null;
 }
 
 function parseSettings(value: unknown): DailyChallengeSettings {
@@ -80,7 +90,7 @@ export async function loadDailyStudy(): Promise<DailyStudyData> {
   const data: unknown = JSON.parse(serialized);
   if (
     !isObject(data) ||
-    (data.version !== 1 && data.version !== 2) ||
+    (data.version !== 1 && data.version !== 2 && data.version !== 3) ||
     !Array.isArray(data.completedDays) ||
     !data.completedDays.every(isDayKey) ||
     typeof data.remindersEnabled !== 'boolean'
@@ -89,17 +99,18 @@ export async function loadDailyStudy(): Promise<DailyStudyData> {
   }
 
   const completedDays = [...new Set(data.completedDays)].sort();
-  const session = parseSession(data.session);
+  const settings = data.version === 1 ? DEFAULT_DAILY_SETTINGS : parseSettings(data.settings);
+  const session = parseSession(data.session, data.version, settings);
   return {
     completedDays,
     session: session && !completedDays.includes(session.day) ? session : null,
     remindersEnabled: data.remindersEnabled,
-    settings: data.version === 1 ? DEFAULT_DAILY_SETTINGS : parseSettings(data.settings),
+    settings,
   };
 }
 
 export function saveDailyStudy(data: DailyStudyData) {
-  return AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 2, ...data }));
+  return AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 3, ...data }));
 }
 
 export function withDailyStudyLock<T>(work: () => Promise<T>): Promise<T> {
