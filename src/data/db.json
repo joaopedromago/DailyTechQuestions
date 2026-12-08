@@ -837,6 +837,16 @@
     ]
   },
   {
+    "question": "A shopper adds a phone, applies a card offer, then removes the phone. What checkout data would you keep local, share across the app, or get from the server?",
+    "shortAnswer": "Keep unsubmitted offer input and display state local. Share the cart data needed by multiple screens. Use the server's response for confirmed offer eligibility, prices, and totals.",
+    "longAnswer": "Keep the offer picker and its unsubmitted selection in the checkout component. Let the cart screen, header badge, and checkout read from the same cart source. For a server-backed cart, cache the server's response and derive the badge count from its items. For a client-owned draft cart, lift state to a common owner or use a client store when many distant components need it. Applying a card offer sends the selection for server validation. After removing the phone, refresh the cart from the mutation response or refetch it so the discount and totals reflect the remaining items.",
+    "category": "React",
+    "referenceUrls": [
+      "https://react.dev/learn/sharing-state-between-components",
+      "https://docs.commercetools.com/api/projects/carts"
+    ]
+  },
+  {
     "question": "How does a dispatched Redux action produce the next store state?",
     "shortAnswer": "Once an action reaches the store, the store calls the root reducer with the current state and action, saves the returned state, and notifies subscribers.",
     "longAnswer": "A UI handler might dispatch a taskCompleted action with a task ID. Configured middleware can inspect the action or run async work and dispatch further actions. When an action reaches the store, the root reducer runs synchronously and may delegate to slice reducers. The tasks reducer can return an updated tasks slice while other slices keep their existing values. Reducers calculate state without side effects, and subscribers are notified once the store holds the result.",
@@ -871,6 +881,25 @@
         "Context tracks individual fields. useSelector compares action types.",
         "Context compares selector results. useSelector compares provider values.",
         "Both use deep equality on every field by default."
+      ]
+    }
+  },
+  {
+    "question": "A React provider owns cart state and exposes the cart and a remove-item callback through Context. How should a deeply nested component remove an item?",
+    "shortAnswer": "Read the callback from Context and call it with the item ID. The provider updates its cart state and supplies the updated value to consumers.",
+    "longAnswer": "For example, a Remove button reads removeItem from Context and calls it in its click handler. The provider's callback can use a state setter or dispatch to a reducer owned by the provider. React then makes the resulting provider value available to descendants. The same callback can travel through props when the components are close together. State ownership stays with the provider in either case.",
+    "category": "React",
+    "referenceUrls": [
+      "https://react.dev/learn/sharing-state-between-components",
+      "https://react.dev/learn/scaling-up-with-reducer-and-context"
+    ],
+    "multipleChoice": {
+      "correct": "Call the provider's remove-item callback with the item ID.",
+      "distractors": [
+        "Remove the item directly from the cart array read from Context.",
+        "Save a filtered cart in the button's own state.",
+        "Wrap the button in a new provider containing a filtered cart.",
+        "Pass the filtered cart as a new argument to useContext."
       ]
     }
   },
@@ -2111,6 +2140,22 @@
         "Optimistic checks guarantee a first-attempt commit. Pessimistic locks retry every write.",
         "Pessimistic locks detect conflicts only after both writers commit.",
         "Optimistic checks acquire exclusive locks before reading a version."
+      ]
+    }
+  },
+  {
+    "question": "Store A adds a phone to the cart without reserving stock. Store B reserves one unit until checkout or expiry. What should happen to available stock when the shopper removes the phone before checkout or expiry?",
+    "shortAnswer": "Store A leaves availability unchanged. Store B releases the active reservation and makes one unit available again.",
+    "longAnswer": "Store A records purchase intent in the cart, so adding or removing a line leaves available stock unchanged. Store B made one unit unavailable to other shoppers when it accepted the reservation. Removing the line releases that hold and restores availability by one while physical stock on hand stays the same. Apply the release once on the server so a retried removal or an expiry job racing with it cannot add the same unit back twice.",
+    "category": "Backend",
+    "referenceUrls": ["https://docs.commercetools.com/api/inventory-overview"],
+    "multipleChoice": {
+      "correct": "Store A leaves availability unchanged. Store B adds one available unit.",
+      "distractors": [
+        "Store A and Store B each add one available unit.",
+        "Store A adds one available unit. Store B leaves availability unchanged.",
+        "Store A and Store B both leave availability unchanged.",
+        "Store A leaves availability unchanged. Store B removes one available unit."
       ]
     }
   },
