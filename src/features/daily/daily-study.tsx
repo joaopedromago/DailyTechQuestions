@@ -23,9 +23,11 @@ import {
 } from './daily-challenge';
 import {
   cancelDailyReminders,
+  requestExactReminderPermission,
   requestReminderPermission,
   syncDailyReminders,
   watchReminderTaps,
+  type ReminderSyncStatus,
 } from './daily-reminders';
 import {
   loadDailyStudy,
@@ -34,7 +36,7 @@ import {
   withDailyStudyLock,
 } from './daily-storage';
 
-type ReminderStatus = 'ready' | 'blocked' | 'error';
+type ReminderStatus = ReminderSyncStatus | 'error';
 
 const DailyStudyContext = createContext<{
   data: DailyStudyData;
@@ -48,6 +50,7 @@ const DailyStudyContext = createContext<{
   start: (day: string) => Promise<boolean>;
   review: (day: string, action: Parameters<typeof reviewDailyQuestion>[2]) => Promise<boolean>;
   setReminders: (enabled: boolean) => Promise<void>;
+  allowExactReminders: () => Promise<void>;
   saveSettings: (settings: DailyChallengeSettings) => Promise<boolean>;
 } | null>(null);
 
@@ -102,6 +105,7 @@ export function DailyStudyProvider({ children }: { children: ReactNode }) {
   const expiredSession = useRef<string | null>(null);
   const [reminderStatus, setReminderStatus] = useState<ReminderStatus>('ready');
   const syncQueue = useRef(Promise.resolve());
+  const restoredAndroidAlarms = useRef(false);
   const { now, refresh } = useDailyClock();
   const today = localDayKey(now);
 
@@ -156,8 +160,12 @@ export function DailyStudyProvider({ children }: { children: ReactNode }) {
           data.remindersEnabled,
           data.completedDays,
           isCurrent,
+          !restoredAndroidAlarms.current,
         );
-        if (isCurrent()) setReminderStatus(status);
+        if (isCurrent()) {
+          if (data.remindersEnabled && status !== 'blocked') restoredAndroidAlarms.current = true;
+          setReminderStatus(status);
+        }
       } catch {
         if (isCurrent()) setReminderStatus('error');
       }
@@ -268,6 +276,19 @@ export function DailyStudyProvider({ children }: { children: ReactNode }) {
     );
   };
 
+  const allowExactReminders = async () => {
+    await update(async (current) => {
+      if (Platform.OS !== 'android' || !current.remindersEnabled) return current;
+      try {
+        await requestExactReminderPermission();
+        refresh(new Date());
+      } catch {
+        setReminderStatus('error');
+      }
+      return current;
+    });
+  };
+
   return (
     <DailyStudyContext.Provider
       value={{
@@ -282,6 +303,7 @@ export function DailyStudyProvider({ children }: { children: ReactNode }) {
         start,
         review,
         setReminders,
+        allowExactReminders,
         saveSettings: (settings) =>
           areDailySettingsValid(settings)
             ? update((current) => ({ ...current, settings }))

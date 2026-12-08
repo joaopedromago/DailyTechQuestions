@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 
 import {
   cancelDailyReminders,
+  requestExactReminderPermission,
   requestReminderPermission,
   syncDailyReminders,
   watchReminderTaps,
@@ -11,12 +12,14 @@ import {
 jest.mock('expo-notifications', () => ({
   AndroidImportance: { DEFAULT: 3, NONE: 0 },
   IosAuthorizationStatus: { AUTHORIZED: 2 },
-  SchedulableTriggerInputTypes: { DATE: 'date' },
+  SchedulableTriggerInputTypes: { DATE: 'date', TIME_INTERVAL: 'timeInterval' },
   DEFAULT_ACTION_IDENTIFIER: 'default',
   getNotificationChannelAsync: jest.fn(),
   setNotificationChannelAsync: jest.fn(),
   getPermissionsAsync: jest.fn(),
   requestPermissionsAsync: jest.fn(),
+  getExactAlarmPermissionsAsync: jest.fn(),
+  requestExactAlarmPermissionsAsync: jest.fn(),
   getAllScheduledNotificationsAsync: jest.fn(),
   cancelScheduledNotificationAsync: jest.fn(),
   scheduleNotificationAsync: jest.fn(),
@@ -27,6 +30,8 @@ jest.mock('expo-notifications', () => ({
 
 const permissions = jest.mocked(Notifications.getPermissionsAsync);
 const requestPermissions = jest.mocked(Notifications.requestPermissionsAsync);
+const exactPermissions = jest.mocked(Notifications.getExactAlarmPermissionsAsync);
+const requestExactPermissions = jest.mocked(Notifications.requestExactAlarmPermissionsAsync);
 const getChannel = jest.mocked(Notifications.getNotificationChannelAsync);
 const getPending = jest.mocked(Notifications.getAllScheduledNotificationsAsync);
 const schedule = jest.mocked(Notifications.scheduleNotificationAsync);
@@ -39,10 +44,10 @@ const tonight = new Date(2026, 10, 23, 22);
 const todayId = 'daily-study:' + day;
 const platform = Platform.OS;
 
-function pending(id: string, time: number) {
+function pending(id: string, time: number, exact?: boolean) {
   return {
     identifier: id,
-    content: { data: { studyReminderTime: time } },
+    content: { data: { studyReminderTime: time, studyReminderExact: exact } },
     trigger: null,
   } as unknown as Notifications.NotificationRequest;
 }
@@ -66,6 +71,7 @@ beforeEach(() => {
   jest.setSystemTime(new Date(2026, 10, 23, 12));
   Platform.OS = 'android';
   permissions.mockResolvedValue(permission(true));
+  exactPermissions.mockResolvedValue(permission(false));
   getChannel.mockResolvedValue(null);
   getPending.mockResolvedValue([]);
 });
@@ -85,11 +91,12 @@ it('creates the Android channel before prompting and reports denied permission',
   });
   expect(requestPermissions).toHaveBeenCalledTimes(1);
   expect(await syncDailyReminders(true, [], isCurrent)).toBe('blocked');
+  expect(exactPermissions).not.toHaveBeenCalled();
   expect(schedule).not.toHaveBeenCalled();
 });
 
 it('schedules 30 local requests and reconciles the same queue without duplicates', async () => {
-  expect(await syncDailyReminders(true, [], isCurrent)).toBe('ready');
+  expect(await syncDailyReminders(true, [], isCurrent)).toBe('approximate');
   expect(schedule).toHaveBeenCalledTimes(30);
   expect(schedule).toHaveBeenCalledWith(
     expect.objectContaining({
@@ -111,6 +118,101 @@ it('schedules 30 local requests and reconciles the same queue without duplicates
   expect(cancel).toHaveBeenCalledWith(todayId);
   expect(schedule).toHaveBeenCalledTimes(1);
   expect(schedule.mock.calls[0][0].identifier).not.toBe(todayId);
+});
+
+it('reschedules existing future reminders when Android alarm access is granted or revoked', async () => {
+  getPending.mockResolvedValue([pending(todayId, tonight.getTime())]);
+  requestExactPermissions.mockResolvedValue(permission(true));
+  await requestExactReminderPermission();
+  expect(requestExactPermissions).toHaveBeenCalledTimes(1);
+  exactPermissions.mockResolvedValue(permission(true));
+
+  expect(await syncDailyReminders(true, [], isCurrent)).toBe('ready');
+  expect(cancel).not.toHaveBeenCalled();
+  expect(schedule.mock.calls[0][0].content.data?.studyReminderExact).toBe(true);
+
+  getPending.mockResolvedValue([pending(todayId, tonight.getTime(), true)]);
+  exactPermissions.mockResolvedValue(permission(false));
+  cancel.mockClear();
+  schedule.mockClear();
+  expect(await syncDailyReminders(true, [], isCurrent)).toBe('approximate');
+  expect(cancel).not.toHaveBeenCalled();
+  expect(schedule.mock.calls[0][0].content.data?.studyReminderExact).toBe(false);
+});
+
+it('keeps a pending delayed reminder after 10 p.m. when timing access changes', async () => {
+  jest.setSystemTime(new Date(2026, 10, 23, 22, 10));
+  getPending.mockResolvedValue([pending(todayId, tonight.getTime())]);
+  exactPermissions.mockResolvedValue(permission(true));
+
+  expect(await syncDailyReminders(true, [], isCurrent)).toBe('ready');
+  expect(cancel).not.toHaveBeenCalled();
+  expect(schedule).toHaveBeenCalledTimes(29);
+  expect(schedule.mock.calls.every(([request]) => request.identifier !== todayId)).toBe(true);
+});
+
+it('keeps the existing alarm if reading the queue crosses the 10 p.m. deadline', async () => {
+  jest.setSystemTime(new Date(tonight.getTime() - 1));
+  exactPermissions.mockResolvedValue(permission(true));
+  getPending.mockImplementationOnce(async () => {
+    jest.setSystemTime(new Date(tonight.getTime() + 1));
+    return [pending(todayId, tonight.getTime())];
+  });
+
+  await syncDailyReminders(true, [], isCurrent, true);
+  expect(cancel).not.toHaveBeenCalled();
+  expect(schedule).toHaveBeenCalledTimes(29);
+  expect(schedule.mock.calls.every(([request]) => request.identifier !== todayId)).toBe(true);
+});
+
+it.each([true, false])(
+  'replaces a near-deadline Android alarm with a future native interval when exact access is %s',
+  async (exact) => {
+    jest.setSystemTime(new Date(tonight.getTime() - 30_000));
+    getPending.mockResolvedValue([pending(todayId, tonight.getTime(), !exact)]);
+    exactPermissions.mockResolvedValue(permission(exact));
+
+    await syncDailyReminders(true, [], isCurrent, true);
+    expect(cancel).not.toHaveBeenCalled();
+    expect(schedule).toHaveBeenCalledWith(
+      expect.objectContaining({
+        identifier: todayId,
+        trigger: { type: 'timeInterval', seconds: 30, channelId: 'daily-study' },
+      }),
+    );
+  },
+);
+
+it('keeps a matching Android alarm that is only seconds away from delivery', async () => {
+  jest.setSystemTime(new Date(tonight.getTime() - 300));
+  getPending.mockResolvedValue([pending(todayId, tonight.getTime(), true)]);
+  exactPermissions.mockResolvedValue(permission(true));
+
+  await syncDailyReminders(true, [], isCurrent, true);
+  expect(cancel).not.toHaveBeenCalled();
+  expect(schedule.mock.calls.every(([request]) => request.identifier !== todayId)).toBe(true);
+});
+
+it.each([true, false])(
+  'restores future Android alarms if stored exact access is %s',
+  async (exact) => {
+    getPending.mockResolvedValue([pending(todayId, tonight.getTime(), exact)]);
+    exactPermissions.mockResolvedValue(permission(exact));
+
+    await syncDailyReminders(true, [], isCurrent, true);
+    expect(cancel).not.toHaveBeenCalled();
+    expect(schedule).toHaveBeenCalledWith(expect.objectContaining({ identifier: todayId }));
+  },
+);
+
+it('keeps iOS schedules independent of Android alarm access', async () => {
+  Platform.OS = 'ios';
+  getPending.mockResolvedValue([pending(todayId, tonight.getTime())]);
+
+  expect(await syncDailyReminders(true, [], isCurrent)).toBe('ready');
+  expect(exactPermissions).not.toHaveBeenCalled();
+  expect(cancel).not.toHaveBeenCalled();
+  expect(schedule).toHaveBeenCalledTimes(29);
 });
 
 it('cancels only the targeted challenge reminders', async () => {

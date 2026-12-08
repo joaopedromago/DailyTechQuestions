@@ -26,6 +26,7 @@ export default function DailyOverviewScreen() {
     start,
     reminderStatus,
     setReminders,
+    allowExactReminders,
   } = useDailyStudy();
   const systemTheme = useColorScheme();
   const webTheme =
@@ -51,6 +52,7 @@ export default function DailyOverviewScreen() {
   const statusMessage = {
     ready: null,
     blocked: 'Allow study notifications in your device settings to receive reminders.',
+    approximate: 'Android may deliver this reminder after 10 p.m.',
     error: 'Study reminders could not be updated. Tap retry to try again.',
   }[reminderStatus];
 
@@ -162,9 +164,22 @@ export default function DailyOverviewScreen() {
                     </ButtonText>
                   </Button>
                   {statusMessage ? (
-                    <Text role="alert" className="text-sm text-muted-foreground">
+                    <Text
+                      role={reminderStatus === 'approximate' ? undefined : 'alert'}
+                      className="text-sm text-muted-foreground"
+                    >
                       {statusMessage}
                     </Text>
+                  ) : null}
+                  {data.remindersEnabled && reminderStatus === 'approximate' ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      isDisabled={busy}
+                      onPress={() => void allowExactReminders()}
+                    >
+                      <ButtonText>Allow on-time reminders</ButtonText>
+                    </Button>
                   ) : null}
                   {reminderStatus === 'error' ? (
                     <Button

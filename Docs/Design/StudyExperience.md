@@ -40,8 +40,10 @@ The optional native **10 p.m. study reminder** starts off and requests device no
 permission when turned on. It can remind the learner even on a day when they have yet to start.
 Finishing cancels the reminder for that date, and tapping a reminder opens today's overview. The
 app keeps a rolling queue of up to 30 local reminders. They can arrive offline, and reopening the
-app refreshes the window and adjusts it to the current time zone. Android may deliver them late
-under battery restrictions. The web app supports the challenge and calendar.
+app refreshes the window and adjusts it to the current time zone. On Android, **Allow on-time
+reminders** opens the system's alarm settings when precise timing is unavailable. Reminders stay
+enabled with approximate timing if the user leaves that access off. Android may still defer
+delivery under battery restrictions. The web app supports the challenge and calendar.
 
 ## Random quiz
 

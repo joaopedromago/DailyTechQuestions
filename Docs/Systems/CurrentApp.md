@@ -45,7 +45,12 @@ active question snapshot and practice progress, completed local dates, challenge
 separately from quiz history. Version 1 records load with all categories and a daily count of five.
 [`daily-reminders.native.ts`](../../src/features/daily/daily-reminders.native.ts)
 reconciles date-based notification requests with the device's pending queue using stable
-identifiers and handles reminder taps locally.
+identifiers and handles reminder taps locally. On Android it records whether each future alarm was
+scheduled with exact-alarm access so changes to that access rebuild the queue at the right precision.
+It restores future Android alarms when the app starts. In the last minute, a replacement uses a
+short relative trigger so the native scheduling call can finish even if it crosses 10 p.m. Timing
+changes leave a matching queued reminder in place in its final five seconds or once it is delayed
+past 10 p.m. Future reminders use the current alarm access.
 
 Gluestack-generated components and provider configuration live in `src/components/ui/`. Shared
 application controls live in `src/components/shared/`; the button, input, checkbox, and dropdown
