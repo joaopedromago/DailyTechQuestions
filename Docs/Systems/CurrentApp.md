@@ -11,8 +11,14 @@ stack with the Expo Router theme provider, gluestack provider, safe-area provide
 provider, question-check provider, and daily study provider. It retains the configured animated
 splash overlay.
 
-[`src/app/index.tsx`](../../src/app/index.tsx) displays the Daily Challenge card and the study
-menu actions Start Random Quiz, View Questions, Continue, and History. Continue becomes enabled
+[`app.json`](../../app.json) sets the Daily Tech Questions display name and the
+`dailytechquestions://` link scheme. The native application IDs preserve access to installed-app
+data and updates. The Expo slug identifies the linked build project. The web document title is set
+in [`src/app/+html.tsx`](../../src/app/+html.tsx).
+
+[`src/app/index.tsx`](../../src/app/index.tsx) displays the Daily Tech Questions heading, the Daily
+Challenge card, and the study menu actions Start Random Quiz, View Questions, Continue, and History.
+Continue becomes enabled
 after history hydration when a quiz
 record exists and opens the newest-created record. The menu also toggles between light and dark
 appearance and uses a Material Icon to identify the target mode. Native platforms use the React

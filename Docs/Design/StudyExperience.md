@@ -7,7 +7,7 @@ question catalog ownership are summarized in [Current Application](../Systems/Cu
 
 ## Purpose and home menu
 
-The app is a self-guided study tool for Node, NestJS, Python, TypeScript, JavaScript, React,
+Daily Tech Questions is a self-guided study tool for Node, NestJS, Python, TypeScript, JavaScript, React,
 Computer Science, AI Tools, System Design, Backend, and JavaScript code-output questions. Learners can practice individually or discuss prompts with another person.
 Five-choice questions have one correct answer and four plausible alternatives. Open-ended questions keep their explanations and remain available for discussion.
 

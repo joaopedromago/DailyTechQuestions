@@ -1,10 +1,10 @@
-# I Want To Be Ready For Interview
+# Daily Tech Questions
 
 An Expo and React Native app built with TypeScript and Expo Router.
 
 ## Purpose
 
-I Want To Be Ready For Interview is intended to be a local, self-guided study app for software
+Daily Tech Questions is a local, self-guided study app for software
 engineering topics: Node, NestJS, Python, TypeScript, JavaScript, React, Computer Science, and AI
 Tools. Practice five-choice questions in daily challenges, mix them with open-ended prompts in random quizzes, or browse individual questions. Missed questions return for another attempt. Quick answers and full explanations are available throughout.
 
@@ -12,7 +12,7 @@ The local question catalog lives in [db.json](src/data/db.json). See the [study 
 
 ## Web app
 
-Access the production web app at [dailytechquestions.jaomago.com](https://dailytechquestions.jaomago.com/).
+Play [Daily Tech Questions on the web](https://dailytechquestions.jaomago.com/).
 Vercel deploys production updates from `main` and creates preview deployments for pull requests.
 
 ## Requirements

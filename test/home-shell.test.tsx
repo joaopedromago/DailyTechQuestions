@@ -254,7 +254,7 @@ describe('study screens', () => {
   it('shows the planned menu actions and enables Continue only with a restored session', async () => {
     const emptySessionView = await render(<HomeScreen />);
 
-    expect(screen.getByRole('heading', { name: 'Interview practice' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Daily Tech Questions' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Start Random Quiz' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'View Questions' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'History' })).toBeTruthy();

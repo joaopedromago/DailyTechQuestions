@@ -32,7 +32,7 @@ export default function HomeScreen() {
         <Box className="mx-auto w-full max-w-xl gap-8">
           <Box className="gap-2">
             <Text role="heading" className="text-3xl font-bold leading-tight text-foreground">
-              Interview practice
+              Daily Tech Questions
             </Text>
             <Text className="text-base text-muted-foreground">Choose how you want to study.</Text>
           </Box>
