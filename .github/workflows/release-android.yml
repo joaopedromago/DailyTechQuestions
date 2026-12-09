@@ -138,6 +138,14 @@ jobs:
             release_flags+=(--prerelease)
           fi
 
+          tag_ref="refs/tags/$GITHUB_REF_NAME"
+          if [[ "$(git cat-file -t "$tag_ref")" == tag ]]; then
+            release_notes="$(git for-each-ref --format='%(contents:body)' "$tag_ref")"
+            if [[ -n "$release_notes" ]]; then
+              release_flags+=(--notes "$release_notes")
+            fi
+          fi
+
           gh release create "$GITHUB_REF_NAME" \
             "$APK_PATH" \
             "$CHECKSUM_PATH" \

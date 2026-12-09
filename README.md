@@ -63,7 +63,10 @@ Before the first tag:
 2. In the repository’s **Settings → Environments**, create an environment named `android-release` and restrict deployments to version tags matching `v*`. Configure required reviewers only if an independent approval gate is desired; this is optional for a solo maintainer.
 3. Create an [Expo access token](https://docs.expo.dev/accounts/programmatic-access/) and add it as an [environment secret](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) named `EXPO_TOKEN` in `android-release`. Remove any repository-level `EXPO_TOKEN` secret so the token is available only through the protected environment.
 4. Add a GitHub tag ruleset targeting `v*` and restrict who can create, update, or delete those tags to release maintainers. This prevents an unreviewed tag push from selecting arbitrary source for a release.
-5. Check out the reviewed commit, then push its version tag, for example `git tag v1.0.0 && git push origin v1.0.0`.
+5. Create an annotated tag on the reviewed commit. Write a one-line tag title, a blank line, and a
+   Markdown bullet list of what changed for users. Use `git tag -a --cleanup=whitespace` to preserve
+   Markdown headings. Push the tag to start the release. The workflow displays the list above
+   GitHub's generated changelog.
 
 The release workflow only runs for version tags. Regular pushes and pull requests do not run project CI workflows.
 
