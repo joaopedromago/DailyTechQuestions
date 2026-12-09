@@ -16,6 +16,10 @@ splash overlay.
 data and updates. The Expo slug identifies the linked build project. The web document title is set
 in [`src/app/+html.tsx`](../../src/app/+html.tsx).
 
+The Prompt Card with `<?>` is the iOS app icon, Android launcher icon, and browser favicon.
+Android adaptive icons have a lavender background, a separate foreground, and a monochrome layer
+for themed launchers. The native splash and animated overlay share the Prompt Card artwork.
+
 [`src/app/index.tsx`](../../src/app/index.tsx) displays the Daily Tech Questions heading, the Daily
 Challenge card, and the study menu actions Start Random Quiz, View Questions, Continue, and History.
 Continue becomes enabled
