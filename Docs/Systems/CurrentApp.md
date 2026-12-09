@@ -95,6 +95,7 @@ has these fields:
 - `longAnswer`: the full answer.
 - `category`: the source category value.
 - `referenceUrls`: external reference links.
+- Optional `javascriptSnippet` stores raw JavaScript shown beneath a written prompt.
 - Optional `multipleChoice` contains a correct answer and four distinct distractors.
 
 The current category values are `Node`, `NestJS`, `Python`, `Typescript`, `Javascript`, `React`,
@@ -108,9 +109,10 @@ question detail view displays “What this code do?” above a syntax-colored Ja
 follows the selected light or dark appearance and wraps long lines to the available width. Browse
 rows retain their one-line plain-text preview. These records have no reference URLs; their answers
 describe the Node.js output and why it occurs.
-The shared question detail view also has a copy icon beside the prompt. It copies the stored
-`question` value verbatim in browse and quiz modes, including the raw snippet for `JavascriptCode`.
-The icon follows the selected page theme and switches to an error icon if clipboard writing fails.
+Computer Science complexity questions use a written prompt and an explicit `javascriptSnippet`.
+The shared view uses the same code block and copy action for both code formats. The copy icon
+copies the raw snippet whenever one is present and the stored prompt on text-only questions.
+It follows the selected page theme and switches to an error icon if clipboard writing fails.
 
 ## Current feature boundary
 

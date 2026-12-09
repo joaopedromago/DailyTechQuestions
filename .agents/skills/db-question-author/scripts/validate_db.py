@@ -16,6 +16,7 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parents[4]
 DB_PATH = ROOT / "src" / "data" / "db.json"
 KEY_ORDER = ("question", "shortAnswer", "longAnswer", "category", "referenceUrls")
+SNIPPET_KEY = "javascriptSnippet"
 CATEGORY_ORDER = (
     "Javascript",
     "Typescript",
@@ -157,14 +158,20 @@ def validate(records: object, *, require_all_categories: bool = True) -> list[st
         return ["The JSON root must be a non-empty array."]
 
     seen: dict[str, int] = {}
+    seen_snippets: dict[str, int] = {}
     observed_categories: set[str] = set()
     for index, record in enumerate(records):
         label = f"record {index + 1}"
         if not isinstance(record, dict):
             errors.append(f"{label} must be an object.")
             continue
-        if tuple(record) not in (KEY_ORDER, (*KEY_ORDER, "multipleChoice")):
-            errors.append(f"{label} must use the ordered question fields with optional multipleChoice last.")
+        ordered_keys = KEY_ORDER
+        if SNIPPET_KEY in record:
+            ordered_keys += (SNIPPET_KEY,)
+        if "multipleChoice" in record:
+            ordered_keys += ("multipleChoice",)
+        if tuple(record) != ordered_keys:
+            errors.append(f"{label} must use the ordered question fields, with optional {SNIPPET_KEY} before multipleChoice.")
         if "multipleChoice" in record:
             choice = record["multipleChoice"]
             if not isinstance(choice, dict) or set(choice) != {"correct", "distractors"} or not isinstance(choice["distractors"], list) or len(choice["distractors"]) != 4:
@@ -177,6 +184,9 @@ def validate(records: object, *, require_all_categories: bool = True) -> list[st
                     errors.append(f"{label}.multipleChoice options must be distinct.")
 
         category = record.get("category")
+        if category == "JavascriptCode" and SNIPPET_KEY in record:
+            errors.append(f"{label} must store JavascriptCode source in question only.")
+        snippet_key = "question" if category == "JavascriptCode" else SNIPPET_KEY
         for key in KEY_ORDER[:3]:
             value = record.get(key)
             if not isinstance(value, str) or not value.strip():
@@ -191,8 +201,21 @@ def validate(records: object, *, require_all_categories: bool = True) -> list[st
                 text_to_check = TECHNICAL_DUNDER.sub("TECHNICAL_IDENTIFIER", value)
                 if contains_html(text_to_check) or MARKDOWN.search(text_to_check):
                     errors.append(f"{label}.{key} must use plain text without HTML or Markdown formatting.")
-            elif has_markdown_fences(value):
-                errors.append(f"{label}.question must be raw JavaScript without Markdown fences.")
+        if snippet_key in record:
+            snippet = record[snippet_key]
+            if not isinstance(snippet, str) or not snippet.strip():
+                if snippet_key != "question":
+                    errors.append(f"{label}.{snippet_key} must be a non-empty string.")
+            else:
+                if snippet_key != "question" and snippet != snippet.strip():
+                    errors.append(f"{label}.{snippet_key} must be trimmed.")
+                if has_markdown_fences(snippet):
+                    errors.append(f"{label}.{snippet_key} must be raw JavaScript without Markdown fences.")
+                normalized_snippet = normalize_code(snippet)
+                if normalized_snippet in seen_snippets:
+                    errors.append(f"{label}.{snippet_key} duplicates the JavaScript snippet in record {seen_snippets[normalized_snippet]}.")
+                else:
+                    seen_snippets[normalized_snippet] = index + 1
         question = record.get("question")
         short_answer = record.get("shortAnswer")
         long_answer = record.get("longAnswer")
@@ -225,7 +248,7 @@ def validate(records: object, *, require_all_categories: bool = True) -> list[st
                     errors.append(f"{label} repeats reference URL: {url}")
                 seen_urls.add(url)
 
-        if isinstance(question, str) and question.strip():
+        if category != "JavascriptCode" and isinstance(question, str) and question.strip():
             normalized = question_identity(question, category)
             if normalized in seen:
                 errors.append(f"{label}.question duplicates record {seen[normalized]} after normalization.")
@@ -296,10 +319,11 @@ def main() -> int:
                 print(f"ERROR: Unknown or empty candidate category: {category!r}", file=sys.stderr)
                 errors.append(f"Unknown or empty candidate category: {category!r}")
                 continue
-            if category == "JavascriptCode" and has_markdown_fences(candidate):
-                print("ERROR: JavascriptCode candidates must be raw JavaScript without Markdown fences.", file=sys.stderr)
-                errors.append("JavascriptCode candidate uses Markdown fences.")
-                continue
+            if category == "JavascriptCode":
+                if not candidate.strip() or has_markdown_fences(candidate):
+                    print("ERROR: JavascriptCode candidates must be non-empty raw JavaScript without Markdown fences.", file=sys.stderr)
+                    errors.append("Invalid JavascriptCode candidate.")
+                    continue
             normalized = question_identity(candidate, category)
             for previous_index, previous in enumerate(args.candidate[:candidate_index], start=1):
                 previous_category = candidate_categories[previous_index - 1]
@@ -317,14 +341,24 @@ def main() -> int:
                             f"{candidate_index + 1} ({score:.2f}): {previous}"
                         )
                         print("Review these candidates for semantic overlap; lexical similarity is not a duplicate decision.")
-            exact = [
-                record
-                for record in records
-                if isinstance(record, dict)
-                and question_identity(record.get("question", ""), record.get("category", "")) == normalized
-            ]
+            if category == "JavascriptCode":
+                exact = [
+                    record
+                    for record in records
+                    if normalize_code(record.get(
+                        "question" if record["category"] == "JavascriptCode" else SNIPPET_KEY,
+                        "",
+                    )) == normalize_code(candidate)
+                ]
+            else:
+                exact = [
+                    record
+                    for record in records
+                    if record["category"] != "JavascriptCode"
+                    and normalize_question(record["question"]) == normalized
+                ]
             if exact:
-                print(f"Exact normalized duplicate: {exact[0].get('question', '')}")
+                print(f"Exact normalized duplicate in: {exact[0]['question']}")
                 errors.append(f"Candidate is already present: {candidate}")
                 continue
             if category == "JavascriptCode":

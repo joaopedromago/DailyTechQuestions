@@ -1,4 +1,9 @@
-import { getCategoryLabel, questionCategories, questions } from '../src/data/questions';
+import { getCategoryLabel, isQuestion, questionCategories, questions } from '../src/data/questions';
+import {
+  EMPTY_DAILY_STUDY,
+  getDailyQuestionLimit,
+  startDailySession,
+} from '../src/features/daily/daily-challenge';
 import { filterQuestions, normalizeSearchText } from '../src/features/questions/question-utils';
 import { getQuestionsForCategories, shuffleQuestions } from '../src/features/quiz/quiz-utils';
 
@@ -24,6 +29,34 @@ describe('question catalog helpers', () => {
     ).toContainEqual(question);
     expect(filterQuestions(question.question, ['missing-category'])).toEqual([]);
     expect(filterQuestions('', [])).toEqual([]);
+  });
+
+  it('finds complexity questions by prompt or snippet text only in their category', () => {
+    const results = filterQuestions('sumJumpNeighbors', ['ComputerScience']);
+    expect(results).toHaveLength(1);
+    const [result] = results;
+    expect(result.question.question).toContain('Big O time bound');
+    expect(filterQuestions('start + jump', ['ComputerScience'])).toEqual(results);
+    expect(filterQuestions('start + jump', ['JavascriptCode'])).toEqual([]);
+  });
+
+  it('includes all eight complexity questions in Computer Science quiz and daily pools', () => {
+    const selectedCategories = ['ComputerScience'];
+    const quizPool = getQuestionsForCategories(selectedCategories);
+    const complexityQuestions = quizPool.filter((question) => question.javascriptSnippet);
+    const daily = startDailySession(
+      {
+        ...EMPTY_DAILY_STUDY,
+        settings: { selectedCategories, questionCount: getDailyQuestionLimit(selectedCategories) },
+      },
+      '2026-12-09',
+    );
+
+    expect(complexityQuestions).toHaveLength(8);
+    expect(
+      complexityQuestions.every((question) => isQuestion(question) && question.multipleChoice),
+    ).toBe(true);
+    expect(daily.session?.questions).toEqual(expect.arrayContaining(complexityQuestions));
   });
 
   it('shuffles a copy and includes each selected catalog question once', () => {

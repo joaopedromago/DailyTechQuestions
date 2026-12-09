@@ -2,6 +2,7 @@ import { newPractice, updatePractice } from '@/features/questions/practice';
 import { submission } from './practice-fixtures';
 import React from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams, usePreventRemove } from 'expo-router';
 import { Appearance, BackHandler, Platform } from 'react-native';
 
@@ -458,6 +459,28 @@ describe('study screens', () => {
     await fireEvent.press(view.getByText('Proceed'));
     expect(view.getByText('Correct')).toBeTruthy();
     expect(view.queryByText('Finish')).toBeNull();
+  });
+
+  it.each([
+    ['written prompt', questions.find((question) => question.javascriptSnippet)!],
+    ['legacy format', questions.find((question) => question.category === 'JavascriptCode')!],
+  ] as const)('shows and copies raw code in the %s', async (format, question) => {
+    const copy = jest.spyOn(Clipboard, 'setStringAsync').mockResolvedValue(true);
+    const view = await render(
+      <QuestionDetailView
+        disclosureKey={0}
+        mode="browse"
+        question={question}
+        onReturn={jest.fn()}
+      />,
+    );
+
+    const prompt = format === 'written prompt' ? question.question : 'What this code do?';
+    expect(view.getByRole('heading', { name: prompt })).toBeTruthy();
+    expect(view.getByLabelText('JavaScript code')).toBeTruthy();
+    expect(view.getAllByRole('radio')).toHaveLength(5);
+    await fireEvent.press(view.getByRole('button', { name: 'Copy code' }));
+    expect(copy).toHaveBeenCalledWith(question.javascriptSnippet ?? question.question);
   });
 
   it('opens the daily challenge from home', async () => {

@@ -22,6 +22,7 @@ JSON array; preserve its existing order and do not add unrelated application cod
 ## Record conventions
 
 - Keep these required keys in this order: `question`, `shortAnswer`, `longAnswer`, `category`,
+  `referenceUrls`. A written prompt can include its raw JavaScript in `javascriptSnippet` after
   `referenceUrls`. Append optional `multipleChoice` for prompts with one unambiguous answer. Store
   `correct` and four `distractors` as five distinct, short, parallel alternatives. Use plausible
   misconceptions specific to the prompt. Omit the field for open-ended discussion or competing valid approaches.
@@ -37,7 +38,8 @@ JSON array; preserve its existing order and do not add unrelated application cod
   `JavascriptCode`, answer with the Node.js output and explain why it occurs. Keep both answers
   source-grounded and make `longAnswer` meaningfully longer than `shortAnswer`.
 - Keep ordinary text values on one line without Markdown or HTML formatting. `JavascriptCode`
-  question values may use multiple lines and source syntax; do not wrap them in Markdown fences.
+  question values and `javascriptSnippet` may use multiple lines and source syntax. Store raw
+  code without Markdown fences.
   Technical syntax such as `Partial<T>` and identifiers such as `__proto__` are plain text and may
   keep their punctuation.
   If a valid generic type constructor or technical dunder identifier is rejected, extend its
@@ -45,9 +47,8 @@ JSON array; preserve its existing order and do not add unrelated application cod
 - Put unique source URLs in `referenceUrls` as an array of HTTP(S) URL strings. Use `[]` when the
   source provides no suitable reference; do not put labels or citations in place of URLs.
   `JavascriptCode` records must use `[]`.
-- Preserve existing record order and place a new question near related prompts. JavaScript and
-  TypeScript questions share a source page and may be interleaved. Do not add IDs, other fields,
-  comments, or a wrapper object.
+- Preserve existing record order. Append new records to keep existing question URLs stable. Do not
+  add IDs, other fields, comments, or a wrapper object.
 
 ## Validate
 

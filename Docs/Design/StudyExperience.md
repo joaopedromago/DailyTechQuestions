@@ -68,16 +68,17 @@ catalog is never mutated.
 
 The shared question view displays the question first. For `JavascriptCode`, it displays the fixed
 prompt “What this code do?” and the raw `question` value in a syntax-colored JavaScript code block.
-The block follows the selected light or dark appearance and wraps long lines to the available width;
-browse rows keep their one-line plain-text preview. **See answer** and **See full answer** independently reveal the quick answer or the full explanation and reference links at any point.
+Computer Science complexity questions show a written time or auxiliary space prompt above a
+JavaScript code block, with five Big O choices. The block follows the selected light or dark
+appearance and wraps long lines to the available width. **See answer** and **See full answer**
+independently reveal the quick answer or the full explanation and reference links at any point.
 
 Eligible questions show five shuffled choices. Select one, then tap **Proceed** to submit. A correct submission locks and highlights the choice in green with a checkmark. A miss displays **Incorrect** and moves the question to the back of the queue. The feedback stays until **Continue** or **Finish**. Each new attempt shuffles the choices. Open-ended cards allow **Continue** immediately. **Finish** becomes available as soon as every eligible question has been answered correctly, including sessions consisting entirely of optional cards.
 
 The quiz counter shows correct answers out of the eligible total. Previous-question navigation allows review without changing the active attempt. Returning to the menu saves the session.
 
-A copy icon beside the prompt copies the stored `question` value verbatim. For `JavascriptCode`, it
-copies the raw snippet; the action is available in both browse and quiz modes. The icon follows the
-selected theme and reports clipboard failures with an error icon.
+A copy icon beside the prompt copies the raw snippet on code questions and the prompt on text-only
+questions. It follows the selected theme and reports clipboard failures with an error icon.
 
 In quiz mode, a check toggle appears to the right of the question counter. It displays separate
 checked and unchecked icons, and its status persists across question navigation, quiz resume, and
@@ -90,11 +91,13 @@ record completed while preserving it and its latest question position.
 ## Browse questions
 
 View Questions starts with all catalog categories included. Learners can include multiple categories
-and search with a case-insensitive, accent-insensitive substring query over `question` and
-`shortAnswer`. The category selection and text query combine; an empty query shows all questions in
-the selected categories.
+and search with a case-insensitive, accent-insensitive substring query over the stored question,
+quick answer, and JavaScript snippet. The category selection and text query combine. An empty
+query shows all questions in the selected categories.
 
-Selecting a result opens the shared question view. Eligible questions offer standalone practice, including **Try again** after a miss. Browse practice has no effect on quiz or daily progress. JavaScript code rows show the fixed prompt and a one-line code preview. Browse detail
+Selecting a result opens the shared question view. Eligible questions offer standalone practice,
+including **Try again** after a miss. Browse practice has no effect on quiz or daily progress.
+Code rows show the prompt and a one-line code preview. Browse detail
 routes use the question's source catalog index. In this mode, the navigation action is **Return to
 list** instead of quiz controls. Returning to the list preserves its category and search filters.
 Browser history and mobile system back return to the list; a right swipe also returns from detail to

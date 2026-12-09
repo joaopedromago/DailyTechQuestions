@@ -8,6 +8,7 @@ export type Question = {
   longAnswer: string;
   category: string;
   referenceUrls: string[];
+  javascriptSnippet?: string;
   multipleChoice?: MultipleChoice;
 };
 
@@ -18,12 +19,18 @@ export const questions = questionData as Question[];
 
 export const questionCategories = [...new Set(questions.map(({ category }) => category))];
 
-export function isJavascriptCodeQuestion(question: Pick<Question, 'category'>) {
-  return question.category === JAVASCRIPT_CODE_CATEGORY;
+export function getJavascriptSnippet(
+  question: Pick<Question, 'category' | 'question' | 'javascriptSnippet'>,
+) {
+  return question.category === JAVASCRIPT_CODE_CATEGORY
+    ? question.question
+    : question.javascriptSnippet;
 }
 
 export function getQuestionPrompt(question: Pick<Question, 'category' | 'question'>) {
-  return isJavascriptCodeQuestion(question) ? JAVASCRIPT_CODE_PROMPT : question.question;
+  return question.category === JAVASCRIPT_CODE_CATEGORY
+    ? JAVASCRIPT_CODE_PROMPT
+    : question.question;
 }
 
 export function getCategoryLabel(category: string) {
@@ -49,7 +56,11 @@ export function isQuestion(value: unknown): value is Question {
       (item) => typeof item === 'string',
     ) ||
     !Array.isArray(q.referenceUrls) ||
-    !q.referenceUrls.every((url) => typeof url === 'string')
+    !q.referenceUrls.every((url) => typeof url === 'string') ||
+    (q.javascriptSnippet !== undefined &&
+      (q.category === JAVASCRIPT_CODE_CATEGORY ||
+        typeof q.javascriptSnippet !== 'string' ||
+        !q.javascriptSnippet.trim()))
   )
     return false;
   if (q.multipleChoice === undefined) return true;

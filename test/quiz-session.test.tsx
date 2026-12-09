@@ -5,11 +5,13 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { Pressable, Text, View } from 'react-native';
 
 import { questions } from '../src/data/questions';
+import { newPractice } from '../src/features/questions/practice';
 import {
   QuizSessionProvider,
   useQuizSession,
   type QuizHistoryEntry,
 } from '../src/features/quiz/quiz-session';
+import { loadQuizHistory, saveQuizHistory } from '../src/features/quiz/session-storage';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -103,6 +105,25 @@ describe('quiz history persistence', () => {
       expect(restored.currentPosition).toBe(1);
       expect(restored.questions).toEqual(legacySession.questions);
     });
+  });
+
+  it('round-trips written complexity prompts and legacy JavaScript code questions', async () => {
+    const savedQuestions = [
+      questions.find((question) => question.javascriptSnippet)!,
+      questions.find((question) => question.category === 'JavascriptCode')!,
+    ];
+    const history = [
+      {
+        id: 'code-practice',
+        createdAt: '2026-12-09T12:00:00.000Z',
+        selectedCategories: ['ComputerScience', 'JavascriptCode'],
+        questions: savedQuestions,
+        currentPosition: 0,
+        practice: newPractice(savedQuestions),
+      },
+    ];
+    await saveQuizHistory(history);
+    expect(await loadQuizHistory()).toEqual(history);
   });
 
   it('preserves the legacy quiz when writing migrated history fails', async () => {

@@ -8,8 +8,8 @@ import { JavaScriptCodeBlock } from '@/components/shared/javascript-code-block';
 import { Text } from '@/components/ui/text';
 import {
   getCategoryLabel,
+  getJavascriptSnippet,
   getQuestionPrompt,
-  isJavascriptCodeQuestion,
   type Question,
 } from '@/data/questions';
 import { useQuestionChecks } from '@/features/questions/question-checks';
@@ -96,7 +96,7 @@ export function QuestionDetailView({
     toggleQuestion,
   } = useQuestionChecks();
   const touchStart = useRef<{ x: number; y: number } | null>(null);
-  const isCodeQuestion = isJavascriptCodeQuestion(question);
+  const javascriptSnippet = getJavascriptSnippet(question);
   const questionIsChecked = isQuestionChecked(question);
   const canToggleQuestionCheck = areQuestionChecksHydrated && !questionChecksLoadError;
   const [copyFailure, setCopyFailure] = useState<{ disclosureKey: string | number } | null>(null);
@@ -104,7 +104,7 @@ export function QuestionDetailView({
 
   const copyQuestion = async () => {
     try {
-      const didCopy = await Clipboard.setStringAsync(question.question);
+      const didCopy = await Clipboard.setStringAsync(javascriptSnippet ?? question.question);
       setCopyFailure(didCopy ? null : { disclosureKey });
     } catch {
       setCopyFailure({ disclosureKey });
@@ -245,10 +245,10 @@ export function QuestionDetailView({
               <Button
                 accessibilityLabel={
                   copyFailed
-                    ? isCodeQuestion
+                    ? javascriptSnippet
                       ? 'Could not copy code'
                       : 'Could not copy question'
-                    : isCodeQuestion
+                    : javascriptSnippet
                       ? 'Copy code'
                       : 'Copy question'
                 }
@@ -270,8 +270,8 @@ export function QuestionDetailView({
                 />
               </Button>
             </Box>
-            {isCodeQuestion ? (
-              <JavaScriptCodeBlock code={question.question} colorScheme={effectiveColorScheme} />
+            {javascriptSnippet ? (
+              <JavaScriptCodeBlock code={javascriptSnippet} colorScheme={effectiveColorScheme} />
             ) : null}
           </Box>
 

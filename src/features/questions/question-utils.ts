@@ -15,7 +15,9 @@ export function filterQuestions(query: string, selectedCategories: readonly stri
 
   return questions.reduce<IndexedQuestion[]>((matches, question, index) => {
     const matchesCategory = selected.has(question.category);
-    const searchableText = normalizeSearchText(`${question.question} ${question.shortAnswer}`);
+    const searchableText = normalizeSearchText(
+      `${question.question} ${question.shortAnswer} ${question.javascriptSnippet ?? ''}`,
+    );
     const matchesQuery = !normalizedQuery || searchableText.includes(normalizedQuery);
 
     if (matchesCategory && matchesQuery) matches.push({ question, index });

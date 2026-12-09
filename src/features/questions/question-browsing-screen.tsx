@@ -8,7 +8,7 @@ import { Input } from '@/components/shared/input';
 import { Box } from '@/components/ui/box';
 import { Button, ButtonText } from '@/components/shared/button';
 import { Text } from '@/components/ui/text';
-import { getCategoryLabel, getQuestionPrompt, isJavascriptCodeQuestion } from '@/data/questions';
+import { getCategoryLabel, getJavascriptSnippet, getQuestionPrompt } from '@/data/questions';
 
 import { filterQuestions, getQuestionCategories } from './question-utils';
 
@@ -89,11 +89,8 @@ export default function QuestionBrowsingScreen() {
           }
           ListHeaderComponent={listHeader}
           renderItem={({ item }) => {
-            const isCodeQuestion = isJavascriptCodeQuestion(item.question);
             const questionPrompt = getQuestionPrompt(item.question);
-            const codePreview = isCodeQuestion
-              ? (item.question.question.split(/\r?\n/, 1)[0] ?? '')
-              : '';
+            const codePreview = getJavascriptSnippet(item.question)?.split(/\r?\n/, 1)[0];
 
             return (
               <Box className="px-5">
@@ -102,7 +99,7 @@ export default function QuestionBrowsingScreen() {
                     getCategoryLabel(item.question.category) +
                     ': ' +
                     questionPrompt +
-                    (isCodeQuestion ? '. Code: ' + codePreview : '')
+                    (codePreview ? '. Code: ' + codePreview : '')
                   }
                   className="w-full items-start justify-start"
                   variant="outline"
@@ -115,7 +112,7 @@ export default function QuestionBrowsingScreen() {
                     <ButtonText className="text-left text-base font-medium">
                       {questionPrompt}
                     </ButtonText>
-                    {isCodeQuestion ? (
+                    {codePreview ? (
                       <Text
                         className="rounded-md bg-card px-2 py-1 font-mono text-sm text-foreground"
                         numberOfLines={1}
