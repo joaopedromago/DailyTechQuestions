@@ -11,6 +11,13 @@ stack with the Expo Router theme provider, gluestack provider, safe-area provide
 provider, question-check provider, and daily study provider. It retains the configured animated
 splash overlay.
 
+[`StartupUpdatePrompt`](../../src/features/updates/startup-update-prompt.tsx) checks for updates once
+when a release build starts on Android. It compares the installed native version with the public
+GitHub [latest release](https://github.com/joaopedromago/DailyTechQuestions/releases/latest) and
+offers its downloadable APK when the stable version is newer. The check runs in the background and
+times out after eight seconds. **Download update** hands the APK link to Android so the learner can
+complete installation. **Later** or Android Back dismisses the prompt for the current launch.
+
 [`app.json`](../../app.json) sets the Daily Tech Questions display name and the
 `dailytechquestions://` link scheme. The native application IDs preserve access to installed-app
 data and updates. The Expo slug identifies the linked build project. The web document title is set

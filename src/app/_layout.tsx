@@ -8,6 +8,7 @@ import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { DailyReminderNavigation, DailyStudyProvider } from '@/features/daily/daily-study';
 import { QuestionChecksProvider } from '@/features/questions/question-checks';
 import { QuizSessionProvider } from '@/features/quiz/quiz-session';
+import { StartupUpdatePrompt } from '@/features/updates/startup-update-prompt';
 
 import '@/global.css';
 
@@ -37,6 +38,7 @@ export default function TabLayout() {
                   <Stack.Screen name="quiz/play" />
                 </Stack>
                 <DailyReminderNavigation />
+                <StartupUpdatePrompt />
               </DailyStudyProvider>
             </QuestionChecksProvider>
           </QuizSessionProvider>
