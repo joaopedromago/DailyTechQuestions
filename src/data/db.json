@@ -3745,5 +3745,182 @@
         "O(n²)"
       ]
     }
+  },
+  {
+    "question": "How would you design a RAG system for 10 million documents that need ongoing updates?",
+    "shortAnswer": "Build separate ingestion and serving paths. Size the search index by chunks and query load, apply incremental updates and deletes, and retrieve a bounded set of passages for cited answers.",
+    "longAnswer": "Start with measured document sizes, chunks per document, update volume, and query traffic. For example, 10 million documents at 20 chunks each would yield 200 million vectors before replication. Run parsing and embedding off the request path. Use stable document and chunk IDs so workers can retry safely and retire old chunks after edits or deletions. Benchmark the index using representative traffic and choose partitions and replicas from measured storage, throughput, and tail latency. Keep the serving path bounded with ranked retrieval, a context budget, and a response that can abstain when evidence is missing.",
+    "category": "AI",
+    "referenceUrls": [
+      "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-solution-design-and-evaluation-guide",
+      "https://learn.microsoft.com/en-us/azure/search/search-how-to-index-azure-blob-changed-deleted"
+    ]
+  },
+  {
+    "question": "How would you chunk legal contracts for retrieval while preserving sections, definitions, and cross-references?",
+    "shortAnswer": "Split on headings and clause boundaries. Keep each passage tied to its contract version and section, and fetch referenced definitions or clauses when needed.",
+    "longAnswer": "Use the contract hierarchy to preserve numbered sections, subclauses, and headings. Split unusually long clauses at paragraph boundaries and carry the parent heading and citation metadata into each chunk. For example, a termination clause that uses a defined term may need its definition and a referenced notice provision in the same answer context. Compare the approach with fixed-size chunks on questions with known supporting passages. Measure whether all required clauses are retrieved and correctly cited, and watch the context cost of expanding passages.",
+    "category": "AI",
+    "referenceUrls": [
+      "https://learn.microsoft.com/en-us/azure/search/search-how-to-semantic-chunking",
+      "https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-solution-design-and-evaluation-guide"
+    ]
+  },
+  {
+    "question": "When would you use BM25, dense vector retrieval, or hybrid search?",
+    "shortAnswer": "Use BM25 for exact terms and identifiers, dense retrieval for meaning and paraphrases, and hybrid search when both matter. Compare them on representative queries.",
+    "longAnswer": "BM25 uses lexical signals such as term frequency and favors distinctive matching words. It can work well for an error code or contract clause number. Dense retrieval compares learned query and document representations, so it can find passages that express the same idea in different words. Hybrid search combines two result lists, for example with reciprocal rank fusion, but adds retrieval work. Check recall and ranking quality for exact-match and paraphrase queries separately, and weigh any gain against serving latency.",
+    "category": "AI",
+    "referenceUrls": [
+      "https://www.elastic.co/docs/solutions/search/hybrid-search",
+      "https://www.elastic.co/docs/reference/elasticsearch/index-settings/similarity"
+    ]
+  },
+  {
+    "question": "How would you test whether a reranker improves a RAG system enough to justify its latency?",
+    "shortAnswer": "Compare the current ranking with reranked results on the same candidates. Measure evidence near the top, grounded answer quality, and added p95 latency.",
+    "longAnswer": "Retrieve a fixed candidate set per query, then compare the current ordering with a reranker that scores query-passage pairs. A reranker can move a relevant passage into the model's context budget, but it cannot recover evidence missing from the candidate set. On labeled queries, compare a ranking metric such as nDCG at the context cutoff and check whether final answers cite the right evidence. Keep generation settings fixed for this comparison. Measure added latency and cost, and vary the number of candidates reranked to find the smallest window that meets the quality target.",
+    "category": "AI",
+    "referenceUrls": [
+      "https://www.elastic.co/docs/solutions/search/ranking/semantic-reranking",
+      "https://developers.openai.com/api/docs/guides/evaluation-best-practices"
+    ]
+  },
+  {
+    "question": "How would you reduce an LLM feature's cost by 70% while preserving measured quality?",
+    "shortAnswer": "Measure cost per successful task and define a quality threshold. Compare changes on representative traffic and verify whether the combined savings meet the 70% target.",
+    "longAnswer": "Build a baseline from model usage, retrieval and tool calls, retries, and success rates across task types. Try smaller models on simpler tasks, shorter prompts and answers, and prompt caching where repeated content makes it useful. Compare each change and the combined variant against the same quality checks, including difficult cases and user-visible latency. If the baseline is $0.10 per successful task, the target is $0.03. Measure actual spend and success rates on a limited rollout so cheaper calls that create more retries or failures do not look like savings.",
+    "category": "AI",
+    "referenceUrls": [
+      "https://developers.openai.com/api/docs/guides/cost-optimization",
+      "https://developers.openai.com/api/docs/guides/evaluation-best-practices"
+    ]
+  },
+  {
+    "question": "How would you diagnose and reduce time to first token in an LLM chat app?",
+    "shortAnswer": "Trace when the request starts, when the provider emits the first text, and when the client displays it. Fix the slowest stage and verify p50 and p95 first-text latency.",
+    "longAnswer": "Measure provider time to first token separately from the user's wait for the first visible text. Include authentication, retrieval, network delay, and any buffering between the provider and the screen. Optimize the measured bottleneck: parallelize independent work before the call, reduce unnecessary prompt input, or forward streamed text promptly if the proxy or client buffers it. Compare representative requests at p50 and p95, and track complete response time and quality so improving the first visible text does not mask a slower or worse answer.",
+    "category": "AI",
+    "referenceUrls": [
+      "https://developers.openai.com/api/docs/guides/latency-optimization"
+    ]
+  },
+  {
+    "question": "How would you design a semantic response cache and measure useful cache hits?",
+    "shortAnswer": "Look up previously validated answers using query embeddings within the same authorization and version scope. Track both the eligible-request hit rate and how often reused answers are actually correct.",
+    "longAnswer": "Search only cache entries whose tenant, permissions, and answer-affecting context match the request. Reuse a response when the similarity threshold is met and the entry is fresh, and run normal generation on a miss. For example, two phrasings of a return-policy question can share an answer within the same policy version, while an order-status query needs current user-specific data. Set expiry and invalidation rules, and sample hits for correctness. Report accepted hits divided by eligible requests alongside false-hit rates, avoided model calls, and lookup latency.",
+    "category": "AI",
+    "referenceUrls": [
+      "https://redis.io/docs/latest/develop/use-cases/semantic-cache/"
+    ]
+  },
+  {
+    "question": "How would you route requests between a cheaper LLM and a higher-capability LLM?",
+    "shortAnswer": "Set quality requirements by request type, route predictable low-risk tasks to the cheaper model, and send harder or uncertain cases to the stronger model. Compare against fixed-model baselines.",
+    "longAnswer": "Start with a routing rule you can explain, such as sending extraction requests with a known schema to the cheaper model and routing complex synthesis directly to the stronger one. Use a cheap model first only where validation can detect meaningful failures and the extra call is affordable. Tune the policy on results from both models for representative requests, including hard cases. Compare it with always using either model, and track quality by task type, escalation rate, total cost, and tail latency. Sending too much traffic through both models can erase the savings.",
+    "category": "AI",
+    "referenceUrls": [
+      "https://arxiv.org/abs/2406.18665"
+    ]
+  },
+  {
+    "question": "What should a long-running AI agent remember, and how would you retrieve and expire that memory?",
+    "shortAnswer": "Keep task state separate from approved facts and preferences that need to survive across sessions. Retrieve only relevant, authorized memory and give each type a retention and deletion policy.",
+    "longAnswer": "Use checkpoints for task progress and pending work. Store selected cross-session facts or preferences separately with an owner, provenance, and a timestamp. Fetch authoritative facts by key where possible and rank other records within the allowed scope. A saved shipping preference might carry across sessions, but an inferred address should not be silently saved or trusted. Treat retrieved notes as data, check important facts against their source, and support correction and deletion in the store and derived indexes. Bound how much memory enters each prompt.",
+    "category": "AI",
+    "referenceUrls": [
+      "https://arxiv.org/abs/2310.08560",
+      "https://docs.langchain.com/oss/python/concepts/memory"
+    ]
+  },
+  {
+    "question": "How would you prevent duplicate side effects when an agent retries a tool call after a timeout?",
+    "shortAnswer": "Persist an application-generated operation ID before the call, reuse it across attempts, and use the external system's idempotency or status checks to resolve an ambiguous outcome.",
+    "longAnswer": "A timeout can leave the action applied even when the agent saw no response. Have the executor persist the intended operation and its ID and reuse that ID after retries or restarts, even if the model emits a new tool call. For a payment with a lost response, query the provider for the original operation or retry with the same key within its supported idempotency window. Record the confirmed result and return it on replay. If the external system cannot deduplicate or reliably report whether it applied the action, hold the operation for reconciliation before issuing another write.",
+    "category": "AI",
+    "referenceUrls": [
+      "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+    ]
+  },
+  {
+    "question": "When would you split an AI workflow across multiple agents?",
+    "shortAnswer": "Start with one agent or a fixed workflow. Add multiple agents when independent work benefits from parallelism, separate context, or distinct tool permissions, and confirm the gain with an evaluation.",
+    "longAnswer": "Parallel specialists can help when each can work independently and return evidence in a format a coordinator can check. For example, research agents can examine disjoint collections and return cited findings for synthesis. Work that depends on shared context or tight sequencing often fits a single agent or a deterministic workflow. Compare both designs on task success, latency, and token cost. If using multiple agents, define ownership and handoff formats, bound each worker's budget, and decide how the coordinator handles missing or conflicting results.",
+    "category": "AI",
+    "referenceUrls": [
+      "https://www.anthropic.com/research/building-effective-agents",
+      "https://www.anthropic.com/research/multi-agent-research-system"
+    ]
+  },
+  {
+    "question": "How would you validate an LLM judge and check for judging biases?",
+    "shortAnswer": "Write a narrow scoring rubric and compare judge decisions with independent human labels. Check for position, verbosity, and preference for the judge model's own outputs.",
+    "longAnswer": "Collect human-reviewed examples across easy, ambiguous, and high-risk cases. Measure how often the judge agrees with reviewers, then inspect disagreements by task and expected label. In pairwise judging, swap response order to detect position bias. Compare concise and verbose responses with equivalent content, and check whether the judge disproportionately favors answers from its own model family. Send uncertain or high-impact judgments to people and rerun calibration when the judge model, rubric, or traffic mix changes.",
+    "category": "AI",
+    "referenceUrls": [
+      "https://arxiv.org/abs/2306.05685",
+      "https://developers.openai.com/api/docs/guides/evaluation-best-practices"
+    ]
+  },
+  {
+    "question": "Which metrics belong in offline evaluation and which belong in live monitoring for an LLM feature?",
+    "shortAnswer": "Use a fixed, labeled dataset to compare quality before release. Monitor reliability, cost, drift, and sampled quality on real traffic after release.",
+    "longAnswer": "Run the same labeled cases against the current and candidate systems, with coverage for important task types and known regressions. Score evidence retrieval, correctness, or tool outcomes as appropriate. In production, track request volume, latency, errors, cost, and changes in traffic mix. Use privacy-safe sampling and human review or verified outcomes to measure quality because error rates and thumbs-up counts are imperfect proxies. When recurring failures appear in production, add representative examples to the offline set so the next release can catch them.",
+    "category": "AI",
+    "referenceUrls": [
+      "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
+      "https://sre.google/sre-book/monitoring-distributed-systems/"
+    ]
+  },
+  {
+    "question": "How would an LLM app handle provider rate limits, timeouts, and outages while streaming responses?",
+    "shortAnswer": "Use end-to-end deadlines, bounded concurrency, and capped retries for transient errors. Once text is visible, report interruption or resume through an explicitly supported protocol.",
+    "longAnswer": "Throttle requests to stay within provider limits, honor retry timing when supplied, and back off with jitter within the user's deadline. Before any text is visible, a compatible fallback or retry can recover a read-only request if the deadline allows it. After a partial stream reaches the client, record that it is incomplete and offer a fresh attempt or supported resume. Silently appending a different model's output can duplicate or contradict text. Use a circuit breaker during sustained failures and reconcile any tool side effects before attempting a replay.",
+    "category": "AI",
+    "referenceUrls": [
+      "https://developers.openai.com/api/docs/guides/rate-limits",
+      "https://developers.openai.com/api/docs/guides/streaming-responses",
+      "https://sre.google/sre-book/handling-overload/"
+    ]
+  },
+  {
+    "question": "How would you enforce tenant isolation from RAG ingestion through retrieval, generation, and caching?",
+    "shortAnswer": "Derive tenant identity from the authenticated request. Carry tenant and document permissions into the index, enforce them during retrieval, and scope citations and caches to the same authorization rules.",
+    "longAnswer": "Attach tenant and document permissions to each chunk at ingestion and use them to filter every retrieval path. Check current source permissions before sending candidates to the reranker or model, serving cached answers, or opening citations whenever indexed permissions may lag. Deny access if current authorization cannot be verified. Scope caches to the tenant and access permissions, and refresh the index and invalidate affected entries on revocation. Test with two tenants using identical document names and queries, then revoke access and repeat with both cached and uncached requests during a delayed index update.",
+    "category": "AI",
+    "referenceUrls": [
+      "https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview",
+      "https://redis.io/docs/latest/develop/use-cases/semantic-cache/"
+    ]
+  },
+  {
+    "question": "Where would you remove or mask PII in an LLM pipeline so it stays out of prompts and telemetry?",
+    "shortAnswer": "Minimize sensitive data before indexing or building prompts. Sanitize outbound requests and independently restrict what logs, traces, and error reporting can collect.",
+    "longAnswer": "Identify where personal data enters through user input, retrieved documents, or tool results. Allowlist non-PII fields and redact raw identifiers before embedding or transmitting data to a model. If a task needs to distinguish people or records, use opaque placeholders and keep the mapping in an authorized system. Configure telemetry to collect safe attributes such as duration, request ID, and token counts, and exclude raw prompts, completions, and exception payloads from export. Automated detection can miss free-text identifiers, so test that representative synthetic PII stays out of provider payloads and telemetry, including on error paths.",
+    "category": "AI",
+    "referenceUrls": [
+      "https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/",
+      "https://opentelemetry.io/docs/security/handling-sensitive-data/"
+    ]
+  },
+  {
+    "question": "How would you use load tests and capacity estimates to predict what breaks first at ten times the traffic for an LLM feature?",
+    "shortAnswer": "Translate traffic into search calls, model tokens, tool calls, and concurrent streams. Ramp representative load and find the first component whose saturation breaches a service target.",
+    "longAnswer": "Estimate demand by request type and include fan-out, retries, cache misses, token lengths, and stream duration. For example, 50 requests per second at 2,000 input tokens each would consume 6 million input tokens per minute if each request made one model call. Compare demand with provider quotas and measured component throughput. Load-test representative request mixes and bursts, and observe queue depth, first-token latency, errors, and saturation at each stage. Identify the first limit from traces and metrics, then retest after applying a targeted improvement such as reducing fan-out or bounding concurrency.",
+    "category": "AI",
+    "referenceUrls": [
+      "https://docs.aws.amazon.com/wellarchitected/latest/performance-efficiency-pillar/perf_process_culture_load_test.html",
+      "https://developers.openai.com/api/docs/guides/rate-limits",
+      "https://sre.google/sre-book/monitoring-distributed-systems/"
+    ]
+  },
+  {
+    "question": "How would you make structured JSON from an LLM reliable enough for downstream code?",
+    "shortAnswer": "Use schema-constrained output when available, then validate the completed response and its business rules. Handle refusals, incomplete responses, and validation failures explicitly.",
+    "longAnswer": "Define a schema for required fields and allowed values, and prefer a model mode that constrains output to it. Parse and validate the finished response before any downstream action, and separately check invariants that the schema cannot express. For example, a well-formed customer ID may still refer to the wrong account. Treat refusals and truncated streams as separate outcomes. Use a bounded retry or a review path when recovery is appropriate, and keep invalid data out of writes and side effects.",
+    "category": "AI",
+    "referenceUrls": [
+      "https://developers.openai.com/api/docs/guides/structured-outputs"
+    ]
   }
 ]
