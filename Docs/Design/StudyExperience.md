@@ -43,7 +43,9 @@ app keeps a rolling queue of up to 30 local reminders. They can arrive offline, 
 app refreshes the window and adjusts it to the current time zone. On Android, **Allow on-time
 reminders** opens the system's alarm settings when precise timing is unavailable. Reminders stay
 enabled with approximate timing if the user leaves that access off. Android may still defer
-delivery under battery restrictions. The web app supports the challenge and calendar.
+delivery under battery restrictions. Android keeps the reminder preference if notification
+permission is denied, and schedules reminders when the learner returns after enabling notifications
+in device settings. The web app supports the challenge and calendar.
 
 ## Random quiz
 

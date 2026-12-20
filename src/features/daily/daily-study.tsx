@@ -255,7 +255,8 @@ export function DailyStudyProvider({ children }: { children: ReactNode }) {
       async (current) => {
         if (enabled) {
           try {
-            if (!(await requestReminderPermission())) {
+            const permitted = await requestReminderPermission();
+            if (!permitted && Platform.OS !== 'android') {
               setReminderStatus('blocked');
               return current;
             }

@@ -33,6 +33,7 @@ const requestPermissions = jest.mocked(Notifications.requestPermissionsAsync);
 const exactPermissions = jest.mocked(Notifications.getExactAlarmPermissionsAsync);
 const requestExactPermissions = jest.mocked(Notifications.requestExactAlarmPermissionsAsync);
 const getChannel = jest.mocked(Notifications.getNotificationChannelAsync);
+const setChannel = jest.mocked(Notifications.setNotificationChannelAsync);
 const getPending = jest.mocked(Notifications.getAllScheduledNotificationsAsync);
 const schedule = jest.mocked(Notifications.scheduleNotificationAsync);
 const cancel = jest.mocked(Notifications.cancelScheduledNotificationAsync);
@@ -43,6 +44,9 @@ const day = '2026-11-23';
 const tonight = new Date(2026, 10, 23, 22);
 const todayId = 'daily-study:' + day;
 const platform = Platform.OS;
+const channel = {
+  importance: Notifications.AndroidImportance.DEFAULT,
+} as Notifications.NotificationChannel;
 
 function pending(id: string, time: number, exact?: boolean) {
   return {
@@ -72,7 +76,8 @@ beforeEach(() => {
   Platform.OS = 'android';
   permissions.mockResolvedValue(permission(true));
   exactPermissions.mockResolvedValue(permission(false));
-  getChannel.mockResolvedValue(null);
+  getChannel.mockResolvedValue(channel);
+  setChannel.mockResolvedValue(channel);
   getPending.mockResolvedValue([]);
 });
 
@@ -92,6 +97,38 @@ it('creates the Android channel before prompting and reports denied permission',
   expect(requestPermissions).toHaveBeenCalledTimes(1);
   expect(await syncDailyReminders(true, [], isCurrent)).toBe('blocked');
   expect(exactPermissions).not.toHaveBeenCalled();
+  expect(schedule).not.toHaveBeenCalled();
+});
+
+it('recreates a missing study channel before scheduling reminders for a stored opt-in', async () => {
+  getChannel.mockResolvedValue(null);
+
+  expect(await syncDailyReminders(true, [], isCurrent)).toBe('approximate');
+  expect(setChannel).toHaveBeenCalledWith('daily-study', {
+    name: 'Daily study reminder',
+    importance: 3,
+  });
+  expect(setChannel.mock.invocationCallOrder[0]).toBeLessThan(schedule.mock.invocationCallOrder[0]);
+});
+
+it('schedules on Android versions that do not support notification channels', async () => {
+  const version = jest.spyOn(Platform, 'Version', 'get').mockReturnValue(25);
+  try {
+    expect(await syncDailyReminders(true, [], isCurrent)).toBe('approximate');
+    expect(getChannel).not.toHaveBeenCalled();
+    expect(schedule).toHaveBeenCalledTimes(30);
+  } finally {
+    version.mockRestore();
+  }
+});
+
+it('does not schedule when Android reports notifications disabled despite a granted permission', async () => {
+  permissions.mockResolvedValue({
+    ...permission(true),
+    status: 'denied',
+  } as Notifications.NotificationPermissionsStatus);
+
+  expect(await syncDailyReminders(true, [], isCurrent)).toBe('blocked');
   expect(schedule).not.toHaveBeenCalled();
 });
 

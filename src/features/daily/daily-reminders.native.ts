@@ -18,16 +18,24 @@ async function canShowReminders(permissions: Notifications.NotificationPermissio
   if (Platform.OS === 'ios') {
     return permissions.ios?.status === IosAuthorizationStatus.AUTHORIZED;
   }
-  const channel = await Notifications.getNotificationChannelAsync(CHANNEL_ID);
-  return permissions.granted && channel?.importance !== AndroidImportance.NONE;
+  if (permissions.status !== 'granted') return false;
+  if (Number(Platform.Version) < 26) return true;
+  const channel =
+    (await Notifications.getNotificationChannelAsync(CHANNEL_ID)) ??
+    (await createAndroidReminderChannel());
+  return channel !== null && channel.importance !== AndroidImportance.NONE;
+}
+
+function createAndroidReminderChannel() {
+  return Notifications.setNotificationChannelAsync(CHANNEL_ID, {
+    name: 'Daily study reminder',
+    importance: AndroidImportance.DEFAULT,
+  });
 }
 
 export async function requestReminderPermission() {
   if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-      name: 'Daily study reminder',
-      importance: AndroidImportance.DEFAULT,
-    });
+    await createAndroidReminderChannel();
   }
 
   const current = await Notifications.getPermissionsAsync();

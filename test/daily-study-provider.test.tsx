@@ -1,8 +1,10 @@
 import { submission } from './practice-fixtures';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
+import { AppState, Platform } from 'react-native';
 
 import { EMPTY_DAILY_STUDY, startDailySession } from '@/features/daily/daily-challenge';
+import { requestReminderPermission, syncDailyReminders } from '@/features/daily/daily-reminders';
 import { loadDailyStudy, saveDailyStudy } from '@/features/daily/daily-storage';
 import { DailyStudyProvider, useDailyStudy } from '@/features/daily/daily-study';
 
@@ -43,6 +45,30 @@ beforeEach(() => {
 });
 
 afterEach(() => jest.useRealTimers());
+
+it('keeps a denied Android opt-in and resyncs it on return from device settings', async () => {
+  const platform = jest.replaceProperty(Platform, 'OS', 'android');
+  const appState = jest.mocked(AppState.addEventListener);
+  const sync = jest.mocked(syncDailyReminders);
+  try {
+    jest.mocked(requestReminderPermission).mockResolvedValueOnce(false);
+    const { result } = await setup();
+    sync.mockResolvedValueOnce('blocked');
+    await act(async () => result.current.setReminders(true));
+
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({ remindersEnabled: true }));
+    expect(result.current.data.remindersEnabled).toBe(true);
+    expect(result.current.reminderStatus).toBe('blocked');
+
+    const [, onAppStateChange] = appState.mock.calls.at(-1)!;
+    await act(async () => onAppStateChange('active'));
+
+    expect(sync).toHaveBeenLastCalledWith(true, [], expect.any(Function), true);
+    expect(result.current.reminderStatus).toBe('ready');
+  } finally {
+    platform.restore();
+  }
+});
 
 it('shows only durably saved progress and can retry failed writes without awarding the day twice', async () => {
   const { result } = await setup();
