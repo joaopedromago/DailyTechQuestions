@@ -36,6 +36,32 @@ pauses it, and the same set resumes during that date even if settings change. At
 unfinished progress expires and a new challenge becomes available. Only the daily challenge awards
 a streak day.
 
+### Question selection
+
+A new challenge draws one question at a time in proportion to its weight and removes it from the pool.
+Daily Challenge, Random Quiz and Browse count every submitted answer, including retries. Viewing or
+revealing an answer does not count. Random Quiz still shuffles uniformly.
+
+| Most recent practice history | Weight |
+| --- | ---: |
+| No recorded attempts | 100 |
+| Miss on the most recent practice date | 125 |
+| Misses on the last two or more practice dates | 150 |
+| One successful practice date since the last miss or first attempt | 40 |
+| Two consecutive successful practice dates | 25 |
+| Three or four | 15 |
+| Five or more | 5 |
+
+A miss resets mastery. Any miss on a local date overrides successes that day, even across modes.
+A correct first attempt on a later date starts a new run, including in a resumed quiz.
+Days without attempts do not change the run.
+
+After success, multiply the weight by 10% today and tomorrow, 25% after two days, 50% after three,
+75% after four to six, and 100% from day seven. Misses bypass this cooldown. Every eligible question
+keeps a chance to appear. When the count covers the whole pool, all appear.
+
+### Reminders
+
 The optional native **10 p.m. study reminder** starts off and requests device notification
 permission when turned on. It can remind the learner even on a day when they have yet to start.
 Finishing cancels the reminder for that date, and tapping a reminder opens today's overview. The
@@ -98,7 +124,7 @@ quick answer, and JavaScript snippet. The category selection and text query comb
 query shows all questions in the selected categories.
 
 Selecting a result opens the shared question view. Eligible questions offer standalone practice,
-including **Try again** after a miss. Browse practice has no effect on quiz or daily progress.
+including **Try again** after a miss. Browse submissions influence future daily selection without advancing quiz or daily progress.
 Code rows show the prompt and a one-line code preview. Browse detail
 routes use the question's source catalog index. In this mode, the navigation action is **Return to
 list** instead of quiz controls. Returning to the list preserves its category and search filters.

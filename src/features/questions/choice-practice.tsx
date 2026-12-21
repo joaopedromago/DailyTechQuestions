@@ -1,4 +1,4 @@
-import { useId, useState, useSyncExternalStore } from 'react';
+import { useId, useRef, useState, useSyncExternalStore } from 'react';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 
 import { Box } from '@/components/ui/box';
@@ -41,6 +41,7 @@ function ChoiceAttempt({
   dark,
 }: Props) {
   const group = useId();
+  const browseSubmitted = useRef(false);
   const shuffle = () => shuffleQuestions([choices.correct, ...choices.distractors]);
   const [order, setOrder] = useState(shuffle);
   const [selected, setSelected] = useState<string | null>(null);
@@ -105,6 +106,7 @@ function ChoiceAttempt({
           {standalone && !correct ? (
             <Button
               onPress={() => {
+                browseSubmitted.current = false;
                 setLocalFeedback(null);
                 setSelected(null);
                 setOrder(shuffle());
@@ -130,8 +132,12 @@ function ChoiceAttempt({
           onPress={() => {
             if (!selected || locked) return;
             const submission = { selected, options: order };
-            if (standalone) setLocalFeedback(submission);
-            else onSubmit?.(submission);
+            if (standalone) {
+              if (browseSubmitted.current) return;
+              browseSubmitted.current = true;
+              setLocalFeedback(submission);
+            }
+            onSubmit?.(submission);
           }}
         >
           <ButtonText>Proceed</ButtonText>

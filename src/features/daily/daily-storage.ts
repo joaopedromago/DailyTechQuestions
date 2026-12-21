@@ -1,3 +1,4 @@
+import { isDayKey, parseStats } from '@/features/questions/answer-stats';
 import { newPractice, isPractice } from '@/features/questions/practice';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
@@ -19,12 +20,6 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
-function isDayKey(value: unknown): value is string {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const time = Date.parse(value + 'T00:00:00Z');
-  return Number.isFinite(time) && new Date(time).toISOString().startsWith(value);
-}
-
 function parseSession(
   value: unknown,
   version: number,
@@ -41,7 +36,7 @@ function parseSession(
   ) {
     throw new Error('Invalid daily challenge session.');
   }
-  if (version === 3) {
+  if (version >= 3) {
     if (
       !value.questions.every((q) => q.multipleChoice) ||
       !isPractice(value.questions, value.practice)
@@ -90,7 +85,7 @@ export async function loadDailyStudy(): Promise<DailyStudyData> {
   const data: unknown = JSON.parse(serialized);
   if (
     !isObject(data) ||
-    (data.version !== 1 && data.version !== 2 && data.version !== 3) ||
+    (data.version !== 1 && data.version !== 2 && data.version !== 3 && data.version !== 4) ||
     !Array.isArray(data.completedDays) ||
     !data.completedDays.every(isDayKey) ||
     typeof data.remindersEnabled !== 'boolean'
@@ -102,6 +97,7 @@ export async function loadDailyStudy(): Promise<DailyStudyData> {
   const settings = data.version === 1 ? DEFAULT_DAILY_SETTINGS : parseSettings(data.settings);
   const session = parseSession(data.session, data.version, settings);
   return {
+    stats: data.version === 4 ? parseStats(data.stats) : {},
     completedDays,
     session: session && !completedDays.includes(session.day) ? session : null,
     remindersEnabled: data.remindersEnabled,
@@ -110,7 +106,7 @@ export async function loadDailyStudy(): Promise<DailyStudyData> {
 }
 
 export function saveDailyStudy(data: DailyStudyData) {
-  return AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 3, ...data }));
+  return AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 4, ...data }));
 }
 
 export function withDailyStudyLock<T>(work: () => Promise<T>): Promise<T> {

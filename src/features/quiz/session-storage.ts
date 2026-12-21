@@ -1,3 +1,8 @@
+import {
+  readStoredStats,
+  parseStats,
+  type StatsByQuestion,
+} from '@/features/questions/answer-stats';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { isQuestion, upgradeQuestion } from '@/data/questions';
@@ -51,7 +56,15 @@ function migrate<T extends Pick<QuizHistoryEntry, 'questions' | 'currentPosition
   return { ...entry, questions, practice: newPractice(questions, entry.currentPosition) };
 }
 
-export async function loadQuizHistory(): Promise<QuizHistoryEntry[]> {
+export type QuizData = { history: QuizHistoryEntry[]; stats: StatsByQuestion };
+// Daily selection only needs the summary. Avoid migrating or rewriting quiz sessions here.
+export async function loadQuizStats(): Promise<StatsByQuestion> {
+  const raw = await AsyncStorage.getItem(QUIZ_HISTORY_KEY);
+  return readStoredStats(raw, 3);
+}
+
+export async function loadQuizHistory(): Promise<QuizData> {
+  let stats: StatsByQuestion = {};
   let history: QuizHistoryEntry[] | null = null;
   const serializedHistory = await AsyncStorage.getItem(QUIZ_HISTORY_KEY);
 
@@ -61,9 +74,11 @@ export async function loadQuizHistory(): Promise<QuizHistoryEntry[]> {
       if (
         stored &&
         typeof stored === 'object' &&
-        [1, 2].includes((stored as Record<string, unknown>).version as number) &&
+        [1, 2, 3].includes((stored as Record<string, unknown>).version as number) &&
         Array.isArray((stored as Record<string, unknown>).history)
       ) {
+        if ('version' in stored && stored.version === 3 && 'stats' in stored)
+          stats = parseStats(stored.stats);
         const entries = (stored as { history: unknown[] }).history.filter(isHistoryEntry);
         if ((stored as { version: number }).version === 1) history = entries.map(migrate);
         else
@@ -82,11 +97,11 @@ export async function loadQuizHistory(): Promise<QuizHistoryEntry[]> {
   }
 
   const serializedLegacySession = await AsyncStorage.getItem(LEGACY_QUIZ_SESSION_KEY);
-  if (!serializedLegacySession) return history ?? [];
+  if (!serializedLegacySession) return { history: history ?? [], stats };
 
   if (history && history.length > 0) {
     await AsyncStorage.removeItem(LEGACY_QUIZ_SESSION_KEY).catch(() => {});
-    return history;
+    return { history, stats };
   }
 
   let legacySession: unknown;
@@ -104,15 +119,15 @@ export async function loadQuizHistory(): Promise<QuizHistoryEntry[]> {
       createdAt: now.toISOString(),
     };
     const migratedHistory = [...(history ?? []), migratedSession];
-    await saveQuizHistory(migratedHistory);
+    await saveQuizHistory({ history: migratedHistory, stats });
     await AsyncStorage.removeItem(LEGACY_QUIZ_SESSION_KEY).catch(() => {});
-    return migratedHistory;
+    return { history: migratedHistory, stats };
   }
 
   await AsyncStorage.removeItem(LEGACY_QUIZ_SESSION_KEY).catch(() => {});
-  return history ?? [];
+  return { history: history ?? [], stats };
 }
 
-export function saveQuizHistory(history: QuizHistoryEntry[]) {
-  return AsyncStorage.setItem(QUIZ_HISTORY_KEY, JSON.stringify({ version: 2, history }));
+export function saveQuizHistory({ history, stats }: QuizData) {
+  return AsyncStorage.setItem(QUIZ_HISTORY_KEY, JSON.stringify({ version: 3, history, stats }));
 }

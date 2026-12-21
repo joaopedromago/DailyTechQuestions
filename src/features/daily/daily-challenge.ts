@@ -6,7 +6,9 @@ import {
   type PracticeAction,
 } from '@/features/questions/practice';
 import { questionCategories, questions, type Question } from '@/data/questions';
-import { createQuizQuestions } from '@/features/quiz/quiz-utils';
+import { recordAnswer, type StatsByQuestion } from '@/features/questions/answer-stats';
+import { drawDaily } from './daily-selection';
+import { getQuestionsForCategories } from '@/features/quiz/quiz-utils';
 
 export const REMINDER_HOUR = 22;
 
@@ -27,6 +29,7 @@ export type DailySession = {
 };
 
 export type DailyStudyData = {
+  stats: StatsByQuestion;
   completedDays: string[];
   session: DailySession | null;
   remindersEnabled: boolean;
@@ -34,6 +37,7 @@ export type DailyStudyData = {
 };
 
 export const EMPTY_DAILY_STUDY: DailyStudyData = {
+  stats: {},
   completedDays: [],
   session: null,
   remindersEnabled: false,
@@ -85,11 +89,16 @@ export function getDailySession(data: DailyStudyData, day: string) {
   return data.session?.day === day ? data.session : null;
 }
 
-export function startDailySession(data: DailyStudyData, day: string): DailyStudyData {
+export function startDailySession(
+  data: DailyStudyData,
+  day: string,
+  otherStats: StatsByQuestion[] = [],
+): DailyStudyData {
   if (data.completedDays.includes(day) || getDailySession(data, day)) return data;
 
   const { selectedCategories, questionCount } = data.settings;
-  const questions = createQuizQuestions(selectedCategories, questionCount, { choicesOnly: true });
+  const pool = getQuestionsForCategories(selectedCategories, { choicesOnly: true });
+  const questions = drawDaily(pool, questionCount, day, [data.stats, ...otherStats]);
   if (!questions.length) return data;
   return { ...data, session: { day, questions, practice: newPractice(questions) } };
 }
@@ -107,7 +116,16 @@ export function reviewDailyQuestion(
     return { ...data, session: null, completedDays: [...data.completedDays, day].sort() };
   }
   const practice = updatePractice(session.questions, session.practice, action);
-  return practice === session.practice ? data : { ...data, session: { ...session, practice } };
+  if (practice === session.practice) return data;
+  const stats = practice.feedback
+    ? recordAnswer(
+        data.stats,
+        session.questions[practice.feedback.index],
+        practice.feedback.selected,
+        day,
+      )
+    : data.stats;
+  return { ...data, stats, session: { ...session, practice } };
 }
 
 export function buildCalendarMonth(year: number, month: number) {

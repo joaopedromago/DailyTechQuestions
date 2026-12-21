@@ -1,3 +1,7 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { saveBrowseAnswer, loadBrowseStats } from '@/features/questions/browse-storage';
+import { flushStudyWrites } from '@/features/questions/study-writes';
+import { questions } from '@/data/questions';
 import { submission } from './practice-fixtures';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
@@ -20,6 +24,9 @@ jest.mock('@/features/daily/daily-reminders', () => ({
   requestReminderPermission: jest.fn().mockResolvedValue(true),
   watchReminderTaps: jest.fn(),
 }));
+jest.mock('@react-native-async-storage/async-storage', () =>
+  jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);
 jest.mock('expo-router', () => ({}));
 
 const load = jest.mocked(loadDailyStudy);
@@ -137,4 +144,23 @@ it('opens on the current date after spending midnight closed', async () => {
     expect(await result.current.start(tomorrow)).toBe(true);
   });
   expect(result.current.data.session).toMatchObject({ day: tomorrow, practice: { turn: 0 } });
+});
+
+it('can still start while other modes are unavailable and retry pending history later', async () => {
+  const { result } = await setup();
+  const original = AsyncStorage.setItem;
+  AsyncStorage.setItem = jest.fn().mockRejectedValue(new Error('full'));
+  try {
+    await expect(
+      saveBrowseAnswer(questions[0], questions[0].multipleChoice!.correct),
+    ).rejects.toThrow('full');
+    jest.spyOn(AsyncStorage, 'getItem').mockRejectedValueOnce(new Error('read failed'));
+    await act(async () => {
+      expect(await result.current.start(day)).toBe(true);
+    });
+  } finally {
+    AsyncStorage.setItem = original;
+  }
+  await flushStudyWrites();
+  expect(Object.values(await loadBrowseStats())).toEqual([expect.objectContaining({ correct: 1 })]);
 });

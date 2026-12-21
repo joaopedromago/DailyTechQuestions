@@ -89,7 +89,10 @@ export default function HomeScreen() {
               isDisabled={!isHydrated || !session}
               size="lg"
               variant="outline"
-              onPress={() => router.push('/quiz/play' as Href)}
+              onPress={() => {
+                if (session)
+                  router.push(('/quiz/play?quizId=' + encodeURIComponent(session.id)) as Href);
+              }}
             >
               <ButtonText>Continue</ButtonText>
             </Button>

@@ -31,7 +31,7 @@ for themed launchers. The native splash and animated overlay share the Prompt Ca
 Challenge card, and the study menu actions Start Random Quiz, View Questions, Continue, and History.
 Continue becomes enabled
 after history hydration when a quiz
-record exists and opens the newest-created record. The menu also toggles between light and dark
+record exists and opens the newest-created record by ID so another tab cannot switch the active quiz. The menu also toggles between light and dark
 appearance and uses a Material Icon to identify the target mode. Native platforms use the React
 Native appearance setting; web records the current selection on the document root so it remains
 consistent when navigating between routes.
@@ -123,5 +123,19 @@ The catalog is local and read-only. Browse filters and answer-disclosure state a
 history and checked-question status persist separately on the device; check keys combine the question
 category and prompt. Quiz setup can include all questions, only checked questions, or only unchecked
 questions after applying category selection. Answer disclosure resets on each question change or
-resume. The shared practice reducer owns the pending question indices, active feedback, and attempt number. Quiz history v2 and daily storage v3 persist this state. Legacy unfinished quizzes match their snapshots to the catalog by category and prompt. Older daily challenges retain eligible questions and fill vacancies from eligible categories where possible. Previously reviewed positions grant no correctness credit. Completed dates and quiz timestamps survive migration. Malformed stored records are discarded,
+resume. The shared practice reducer owns the pending question indices, active feedback, and attempt number. Quiz history v3 and daily storage v4 persist this state. Legacy unfinished quizzes match their snapshots to the catalog by category and prompt. Older daily challenges retain eligible questions and fill vacancies from eligible categories where possible. Previously reviewed positions grant no correctness credit. Completed dates and quiz timestamps survive migration. Malformed stored records are discarded,
 and Continue is unavailable when history is empty.
+
+## Answer history and daily selection
+
+Each mode stores lifetime correct and incorrect totals by category and raw question text. Editing
+either starts a new history for that item. Quiz and daily records include these counts alongside
+progress. Browse uses a separate version 1 record. Older records start with empty counts.
+[Study writes](../../src/features/questions/study-writes.ts) queues quiz and Browse saves per mode,
+uses Web Locks when available, and retries failed writes on the next flush.
+
+[Answer statistics](../../src/features/questions/answer-stats.ts) combines the latest five distinct
+local practice dates per question across modes, retaining any miss on a date. This covers the
+highest mastery tier. [Daily selection](../../src/features/daily/daily-selection.ts) applies
+the [selection rules](../Design/StudyExperience.md#question-selection) after pending writes settle. If another mode cannot save, the draw uses the last saved history. A failed read skips that mode for this draw.
+Active daily snapshots keep their original selection.

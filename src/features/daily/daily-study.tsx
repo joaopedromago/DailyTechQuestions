@@ -1,3 +1,6 @@
+import { loadBrowseStats } from '@/features/questions/browse-storage';
+import { flushStudyWrites } from '@/features/questions/study-writes';
+import { loadQuizStats } from '@/features/quiz/session-storage';
 import { router, useRootNavigationState } from 'expo-router';
 import {
   createContext,
@@ -233,7 +236,15 @@ export function DailyStudyProvider({ children }: { children: ReactNode }) {
 
   const start = async (day: string) => {
     if (loading || loadError || locked.current || refreshIfExpired(day)) return false;
-    await update((current) => (refreshIfExpired(day) ? current : startDailySession(current, day)));
+    await update(async (current) => {
+      if (getDailySession(current, day) || current.completedDays.includes(day)) return current;
+      await flushStudyWrites();
+      const [quiz, browse] = await Promise.all([
+        loadQuizStats().catch(() => ({})),
+        loadBrowseStats().catch(() => ({})),
+      ]);
+      return refreshIfExpired(day) ? current : startDailySession(current, day, [quiz, browse]);
+    });
     return !refreshIfExpired(day) && Boolean(getDailySession(dataRef.current, day));
   };
 

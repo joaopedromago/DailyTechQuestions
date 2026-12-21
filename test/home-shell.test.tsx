@@ -1,3 +1,5 @@
+import { loadBrowseStats } from '@/features/questions/browse-storage';
+import { flushStudyWrites } from '@/features/questions/study-writes';
 import { newPractice, updatePractice } from '@/features/questions/practice';
 import { submission } from './practice-fixtures';
 import React from 'react';
@@ -26,6 +28,9 @@ import { useQuizSession, type QuizHistoryEntry } from '../src/features/quiz/quiz
 import { useQuestionChecks } from '../src/features/questions/question-checks';
 import { getQuestionsForCategories } from '../src/features/quiz/quiz-utils';
 
+jest.mock('@react-native-async-storage/async-storage', () =>
+  jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);
 jest.mock('expo-router', () => ({
   router: {
     push: jest.fn(),
@@ -270,7 +275,7 @@ describe('study screens', () => {
     await render(<HomeScreen />);
     await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
 
-    expect(router.push).toHaveBeenCalledWith('/quiz/play');
+    expect(router.push).toHaveBeenCalledWith('/quiz/play?quizId=quiz-test');
   });
 
   it('toggles the appearance and shows the matching icon', async () => {
@@ -458,6 +463,12 @@ describe('study screens', () => {
     await fireEvent.press(view.getByRole('radio', { name: choices.correct }));
     await fireEvent.press(view.getByText('Proceed'));
     expect(view.getByText('Correct')).toBeTruthy();
+    await flushStudyWrites();
+    expect((await loadBrowseStats())[getQuestionCheckKey(question)]).toMatchObject({
+      correct: 1,
+      incorrect: 1,
+      recent: [{ missed: true }],
+    });
     expect(view.queryByText('Finish')).toBeNull();
   });
 

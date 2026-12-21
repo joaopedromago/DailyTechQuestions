@@ -1,7 +1,16 @@
+import { flushStudyWrites } from '@/features/questions/study-writes';
 import { submission } from './practice-fixtures';
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import {
+  act,
+  renderHook,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react-native';
 import { Pressable, Text, View } from 'react-native';
 
 import { questions } from '../src/data/questions';
@@ -95,6 +104,10 @@ describe('quiz history persistence', () => {
     await waitFor(async () => {
       const saved = JSON.parse((await AsyncStorage.getItem(HISTORY_KEY)) ?? 'null');
       expect(saved.history[0].currentPosition).toBe(1);
+      expect(saved.version).toBe(3);
+      expect(Object.values(saved.stats)).toEqual([
+        expect.objectContaining({ correct: 1, incorrect: 0 }),
+      ]);
       expect(saved.history[0].questions).toEqual(legacySession.questions);
     });
     await firstMount.unmount();
@@ -122,8 +135,8 @@ describe('quiz history persistence', () => {
         practice: newPractice(savedQuestions),
       },
     ];
-    await saveQuizHistory(history);
-    expect(await loadQuizHistory()).toEqual(history);
+    await saveQuizHistory({ history, stats: {} });
+    expect((await loadQuizHistory()).history).toEqual(history);
   });
 
   it('preserves the legacy quiz when writing migrated history fails', async () => {
@@ -185,4 +198,55 @@ describe('quiz history persistence', () => {
     expect(JSON.parse(screen.getByTestId('history-state').props.children)).toEqual([]);
     await waitFor(async () => expect(await AsyncStorage.getItem(LEGACY_SESSION_KEY)).toBeNull());
   });
+});
+
+it('reconciles rejected stale submissions and completion with the winning tab', async () => {
+  await AsyncStorage.clear();
+  const question = questions[0];
+  const first = await renderHook(useQuizSession, { wrapper: QuizSessionProvider });
+  await waitFor(() => expect(first.result.current.isHydrated).toBe(true));
+  await act(async () => {
+    first.result.current.startSession([question.category], [question]);
+    await flushStudyWrites();
+  });
+  const second = await renderHook(useQuizSession, { wrapper: QuizSessionProvider });
+  await waitFor(() => expect(second.result.current.isHydrated).toBe(true));
+  const id = first.result.current.session!.id;
+  await act(async () => {
+    first.result.current.answer(id, submission(question, 0, false));
+    await flushStudyWrites();
+  });
+  await act(async () => {
+    second.result.current.answer(id, submission(question, 0));
+    second.result.current.completeSession(id);
+    await flushStudyWrites();
+  });
+  expect(second.result.current.session).toEqual(first.result.current.session);
+  expect(second.result.current.session?.completedAt).toBeUndefined();
+  expect(Object.values((await loadQuizHistory()).stats)).toEqual([
+    expect.objectContaining({ correct: 0, incorrect: 1 }),
+  ]);
+});
+
+it('keeps a newer quiz last when an older start retries', async () => {
+  await AsyncStorage.clear();
+  const view = await renderHook(useQuizSession, { wrapper: QuizSessionProvider });
+  await waitFor(() => expect(view.result.current.isHydrated).toBe(true));
+  jest.spyOn(AsyncStorage, 'setItem').mockRejectedValueOnce(new Error('temporary'));
+  await act(async () => {
+    view.result.current.startSession(['Node'], [questions[0]]);
+  });
+  await waitFor(() => expect(view.result.current.persistenceError).toBe(true));
+  const older = view.result.current.session!;
+  const newer = {
+    ...older,
+    id: 'newer',
+    createdAt: new Date(Date.parse(older.createdAt) + 1000).toISOString(),
+  };
+  await saveQuizHistory({ history: [newer], stats: {} });
+  await act(async () => {
+    await flushStudyWrites();
+  });
+  expect(view.result.current.session).toEqual(newer);
+  expect((await loadQuizHistory()).history).toEqual([older, newer]);
 });

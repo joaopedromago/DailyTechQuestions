@@ -1,3 +1,4 @@
+import { saveBrowseAnswer } from './browse-storage';
 import { ChoicePractice } from './choice-practice';
 import type { Submission } from './practice';
 import { ExternalLink } from '@/components/external-link';
@@ -283,7 +284,14 @@ export function QuestionDetailView({
               dark={effectiveColorScheme === 'dark'}
               busy={isAdvancing}
               feedback={feedback}
-              onSubmit={onSubmit}
+              onSubmit={
+                mode === 'browse'
+                  ? ({ selected }) => {
+                      // Failed writes remain queued for the next submission or daily draw.
+                      void saveBrowseAnswer(question, selected).catch(() => {});
+                    }
+                  : onSubmit
+              }
               onNext={onNext}
               onFinish={onFinish}
             />

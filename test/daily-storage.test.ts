@@ -53,8 +53,21 @@ it('saves and reloads settings and a variable-length challenge snapshot', async 
   );
   await saveDailyStudy(data);
   const [, saved] = write.mock.calls.at(-1)!;
-  expect(JSON.parse(saved).version).toBe(3);
+  expect(JSON.parse(saved).version).toBe(4);
   read.mockResolvedValueOnce(saved);
 
   expect(await loadDailyStudy()).toEqual(data);
+});
+
+it.each([2, 3])('upgrades v%i without inferring mastery or changing the set', async (version) => {
+  const active = startDailySession(
+    { ...EMPTY_DAILY_STUDY, completedDays: ['2026-11-21'] },
+    '2026-11-23',
+  );
+  read.mockResolvedValueOnce(JSON.stringify({ ...active, version, stats: undefined }));
+  const loaded = await loadDailyStudy();
+  expect(loaded).toEqual(active);
+  await saveDailyStudy(loaded);
+  read.mockResolvedValueOnce(write.mock.calls.at(-1)![1]);
+  expect(await loadDailyStudy()).toEqual(active);
 });
