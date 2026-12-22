@@ -16,6 +16,7 @@
     --popover-foreground: 0 0 0;
     --muted: 240 240 243;
     --muted-foreground: 96 100 108;
+    --success: 22 101 52;
     --destructive: 231 0 11;
     --border: 224 225 230;
     --input: 224 225 230;
@@ -37,6 +38,7 @@
       --popover-foreground: 255 255 255;
       --muted: 33 34 37;
       --muted-foreground: 176 180 186;
+      --success: 134 239 172;
       --destructive: 255 100 103;
       --border: 46 49 53;
       --input: 46 49 53;
@@ -58,6 +60,7 @@
     --popover-foreground: 255 255 255;
     --muted: 33 34 37;
     --muted-foreground: 176 180 186;
+    --success: 134 239 172;
     --destructive: 255 100 103;
     --border: 46 49 53;
     --input: 46 49 53;
@@ -79,6 +82,7 @@
   --color-popover-foreground: rgb(var(--popover-foreground));
   --color-muted: rgb(var(--muted));
   --color-muted-foreground: rgb(var(--muted-foreground));
+  --color-success: rgb(var(--success));
   --color-destructive: rgb(var(--destructive));
   --color-border: rgb(var(--border));
   --color-input: rgb(var(--input));

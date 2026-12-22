@@ -411,6 +411,20 @@ describe('study screens', () => {
     expect(screen.getByRole('button', { name: 'Unselect all' })).toBeTruthy();
   });
 
+  it('shows results on completed history rows without expanding categories', async () => {
+    const entry = makeHistoryEntry();
+    const practice = updatePractice(entry.questions, entry.practice, submission(questions[0], 0));
+    setMockHistory([
+      { ...entry, practice, completedAt: entry.createdAt },
+      makeHistoryEntry({ id: 'active', practice }),
+    ]);
+    const view = await render(<QuizHistoryScreen />);
+    expect(view.getByText('1/1')).toBeTruthy();
+    expect(view.getByText('First try')).toBeTruthy();
+    expect(view.getByText('Errors')).toBeTruthy();
+    expect(view.getByText('1 of 1 correct')).toBeTruthy();
+  });
+
   it('lists histories with expandable category badges and opens a selected record', async () => {
     const older = makeHistoryEntry({
       id: 'quiz-older',

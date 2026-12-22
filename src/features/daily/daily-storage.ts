@@ -78,6 +78,30 @@ function parseSettings(value: unknown): DailyChallengeSettings {
   };
 }
 
+function parseResult(value: unknown, completedDays: string[]): DailyStudyData['lastResult'] {
+  if (!isObject(value) || !isDayKey(value.day) || !completedDays.includes(value.day)) return;
+  const { day, total, correct, errors, firstTry } = value;
+  if (
+    typeof total !== 'number' ||
+    !Number.isSafeInteger(total) ||
+    total < 1 ||
+    correct !== total ||
+    typeof errors !== 'number' ||
+    !Number.isSafeInteger(errors) ||
+    errors < 0 ||
+    (firstTry === null && errors === 0) ||
+    (firstTry !== null &&
+      (typeof firstTry !== 'number' ||
+        !Number.isSafeInteger(firstTry) ||
+        firstTry < 0 ||
+        firstTry > total ||
+        total - firstTry > errors ||
+        (firstTry === total && errors > 0)))
+  )
+    return;
+  return { day, total, correct, errors, firstTry };
+}
+
 export async function loadDailyStudy(): Promise<DailyStudyData> {
   const serialized = await AsyncStorage.getItem(STORAGE_KEY);
   if (!serialized) return EMPTY_DAILY_STUDY;
@@ -99,6 +123,7 @@ export async function loadDailyStudy(): Promise<DailyStudyData> {
   return {
     stats: data.version === 4 ? parseStats(data.stats) : {},
     completedDays,
+    lastResult: parseResult(data.lastResult, completedDays),
     session: session && !completedDays.includes(session.day) ? session : null,
     remindersEnabled: data.remindersEnabled,
     settings,

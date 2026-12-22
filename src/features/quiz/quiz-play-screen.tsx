@@ -1,4 +1,4 @@
-import { practiceScore } from '@/features/questions/practice';
+import { practiceScore, practiceSummary } from '@/features/questions/practice';
 import { router, useLocalSearchParams, usePreventRemove, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { BackHandler, Platform } from 'react-native';
@@ -6,6 +6,7 @@ import { BackHandler, Platform } from 'react-native';
 import { Box } from '@/components/ui/box';
 import { Button, ButtonText } from '@/components/shared/button';
 import { Text } from '@/components/ui/text';
+import { PracticeSummary } from '@/features/questions/practice-summary';
 import { QuestionDetailView } from '@/features/questions/question-detail-view';
 
 import { useQuizSession } from './quiz-session';
@@ -78,13 +79,14 @@ export default function QuizPlayScreen() {
     );
   }
 
-  if (isComplete) {
+  if (isComplete && session) {
+    const summary = practiceSummary(session.questions, session.practice);
     return (
       <Box className="flex-1 justify-center gap-5 bg-background px-6" style={{ flex: 1 }}>
         <Text role="heading" className="text-3xl font-bold text-foreground">
           Quiz complete
         </Text>
-        <Text className="text-base text-muted-foreground">You’ve finished this quiz.</Text>
+        {summary ? <PracticeSummary result={summary} /> : null}
         {persistenceError ? (
           <Text accessibilityRole="alert" className="text-sm text-destructive">
             Completed quiz history could not be saved.

@@ -1,7 +1,7 @@
 import {
   newPractice,
   updatePractice,
-  practiceScore,
+  practiceSummary,
   type Practice,
   type PracticeAction,
 } from '@/features/questions/practice';
@@ -31,6 +31,7 @@ export type DailySession = {
 export type DailyStudyData = {
   stats: StatsByQuestion;
   completedDays: string[];
+  lastResult?: { day: string } & NonNullable<ReturnType<typeof practiceSummary>>;
   session: DailySession | null;
   remindersEnabled: boolean;
   settings: DailyChallengeSettings;
@@ -112,8 +113,14 @@ export function reviewDailyQuestion(
   if (!session || data.completedDays.includes(day) || action.turn !== session.practice.turn)
     return data;
   if (action.type === 'finish') {
-    if (!practiceScore(session.questions, session.practice).canFinish) return data;
-    return { ...data, session: null, completedDays: [...data.completedDays, day].sort() };
+    const result = practiceSummary(session.questions, session.practice);
+    if (!result) return data;
+    return {
+      ...data,
+      lastResult: { day, ...result },
+      session: null,
+      completedDays: [...data.completedDays, day].sort(),
+    };
   }
   const practice = updatePractice(session.questions, session.practice, action);
   if (practice === session.practice) return data;

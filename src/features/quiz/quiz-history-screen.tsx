@@ -1,4 +1,5 @@
-import { practiceScore } from '@/features/questions/practice';
+import { CompactPracticeSummary } from '@/features/questions/practice-summary';
+import { practiceScore, practiceSummary } from '@/features/questions/practice';
 import { router, type Href } from 'expo-router';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { useMemo, useState } from 'react';
@@ -25,7 +26,8 @@ function HistoryCard({ entry }: { entry: QuizHistoryEntry }) {
       : undefined;
   const isDark = explicitWebTheme ? explicitWebTheme === 'dark' : colorScheme === 'dark';
   const createdAt = formatCreatedAt(entry.createdAt);
-  const score = practiceScore(entry.questions, entry.practice);
+  const summary = entry.completedAt ? practiceSummary(entry.questions, entry.practice) : null;
+  const score = summary ?? practiceScore(entry.questions, entry.practice);
   const questionProgress = entry.completedAt
     ? 'Completed'
     : score.correct + ' of ' + score.total + ' correct';
@@ -63,6 +65,7 @@ function HistoryCard({ entry }: { entry: QuizHistoryEntry }) {
           />
         </Button>
       </Box>
+      {summary ? <CompactPracticeSummary result={summary} /> : null}
       {isExpanded ? (
         <Box className="mt-3 flex-row flex-wrap gap-2">
           {entry.selectedCategories.map((category) => (

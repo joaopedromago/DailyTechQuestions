@@ -126,6 +126,13 @@ questions after applying category selection. Answer disclosure resets on each qu
 resume. The shared practice reducer owns the pending question indices, active feedback, and attempt number. Quiz history v3 and daily storage v4 persist this state. Legacy unfinished quizzes match their snapshots to the catalog by category and prompt. Older daily challenges retain eligible questions and fill vacancies from eligible categories where possible. Previously reviewed positions grant no correctness credit. Completed dates and quiz timestamps survive migration. Malformed stored records are discarded,
 and Continue is unavailable when history is empty.
 
+[Practice](../../src/features/questions/practice.ts) tracks distinct missed indices in the saved
+queue state and derives errors from attempts and queue length. Both play screens use the shared
+[completion summary](../../src/features/questions/practice-summary.tsx). Quiz History derives
+results from each completed practice record. Daily Finish saves the latest dated summary alongside
+the streak before clearing the session. Daily play and overview only display a matching local date.
+Older saves and invalid summaries leave the streak intact.
+
 ## Answer history and daily selection
 
 Each mode stores lifetime correct and incorrect totals by category and raw question text. Editing

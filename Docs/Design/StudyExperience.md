@@ -116,6 +116,18 @@ quiz setup status filter; browse mode does not show the toggle.
 After the learner selects Finish, show a completion state with a return-to-menu action and mark the history
 record completed while preserving it and its latest question position.
 
+## Completion summary
+
+After **Finish**, Random Quiz and Daily Challenge show solved questions out of the scored total,
+questions answered correctly on the first try in green, and every incorrect submission in red.
+Repeated misses on one question count as separate errors. Open-ended cards are excluded and
+an entirely open-ended quiz skips the summary. Older sessions with misses and no record of which
+questions were missed show a dash for first-try credit.
+
+Completed quiz rows show these results directly in History. The Daily Challenge overview shows
+today’s saved results until the local date changes, even after an app restart. Completions saved
+without scoring data keep their completion status alone.
+
 ## Browse questions
 
 View Questions starts with all catalog categories included. Learners can include multiple categories

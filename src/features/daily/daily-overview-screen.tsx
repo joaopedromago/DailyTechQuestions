@@ -1,3 +1,4 @@
+import { CompactPracticeSummary } from '@/features/questions/practice-summary';
 import { practiceScore } from '@/features/questions/practice';
 import { MaterialIcons } from '@react-native-vector-icons/material-icons';
 import { router, useFocusEffect } from 'expo-router';
@@ -45,6 +46,7 @@ export default function DailyOverviewScreen() {
   );
   const session = getDailySession(data, today);
   const completed = data.completedDays.includes(today);
+  const summary = completed && data.lastResult?.day === today ? data.lastResult : null;
   const questionCount = session?.questions.length ?? data.settings.questionCount;
   const reviewed = session ? practiceScore(session.questions, session.practice).correct : 0;
   const emptyPool = !session && getDailyQuestionLimit(data.settings.selectedCategories) === 0;
@@ -119,13 +121,17 @@ export default function DailyOverviewScreen() {
                     </Text>
                   ) : null}
                 </Box>
-                {(!emptyPool || completed) && (
-                  <Box className="h-1.5 overflow-hidden rounded-full bg-secondary" aria-hidden>
-                    <Box
-                      className="h-full rounded-full bg-primary"
-                      style={{ width: `${progress}%` }}
-                    />
-                  </Box>
+                {summary ? (
+                  <CompactPracticeSummary result={summary} />
+                ) : (
+                  (!emptyPool || completed) && (
+                    <Box className="h-1.5 overflow-hidden rounded-full bg-secondary" aria-hidden>
+                      <Box
+                        className="h-full rounded-full bg-primary"
+                        style={{ width: `${progress}%` }}
+                      />
+                    </Box>
+                  )
                 )}
                 {!completed ? (
                   <Button

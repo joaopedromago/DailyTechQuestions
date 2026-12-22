@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Button, ButtonText } from '@/components/shared/button';
 import { Box } from '@/components/ui/box';
 import { Text } from '@/components/ui/text';
+import { PracticeSummary } from '@/features/questions/practice-summary';
 import { QuestionDetailView } from '@/features/questions/question-detail-view';
 
 import { getDailySession } from './daily-challenge';
@@ -16,6 +17,7 @@ export default function DailyPlayScreen() {
   const session = getDailySession(data, today);
   const completed = data.completedDays.includes(today);
   const [openedOn] = useState(today);
+  const summary = data.lastResult?.day === today ? data.lastResult : null;
   const goBack = () => router.dismissTo('/daily');
 
   if (loading || !session || completed || openedOn !== today) {
@@ -37,6 +39,7 @@ export default function DailyPlayScreen() {
         {completed && openedOn === today ? (
           <Text className="text-muted-foreground">{data.completedDays.length + '-day streak'}</Text>
         ) : null}
+        {completed && openedOn === today && summary ? <PracticeSummary result={summary} /> : null}
         {completed && reminderStatus === 'error' ? (
           <Text role="alert" className="text-sm text-destructive">
             Study reminders could not be updated. You can retry from the challenge overview.

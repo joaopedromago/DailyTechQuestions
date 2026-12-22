@@ -4,6 +4,7 @@ import {
   newPractice,
   updatePractice,
   practiceScore,
+  practiceSummary,
   isPractice,
 } from '@/features/questions/practice';
 import { submission } from './practice-fixtures';
@@ -35,6 +36,11 @@ it('rotates misses to the tail and restores submitted feedback without duplicate
       expect(state.feedback).toBeNull();
     }
   }
+  expect(practiceSummary(pool, state)).toEqual({ total: 3, correct: 3, firstTry: 2, errors: 2 });
+  const legacy = { ...state, missed: undefined };
+  expect(isPractice(pool, legacy)).toBe(true);
+  expect(practiceSummary(pool, legacy)).toMatchObject({ firstTry: null, errors: 2 });
+  expect(isPractice(pool, { ...state, missed: [0, 0] })).toBe(false);
   expect(practiceScore(pool, state)).toEqual({ total: 3, correct: 3, canFinish: true });
 });
 
@@ -47,10 +53,22 @@ it('allows finishing with optional cards remaining, including an entirely open-e
   state = updatePractice(pool, state, submission(pool[1], 1));
   expect(state.pending).toEqual([2]);
   expect(practiceScore(pool, state).canFinish).toBe(true);
+  expect(practiceSummary(pool, state)).toEqual({ total: 1, correct: 1, firstTry: 1, errors: 0 });
+  expect(practiceSummary([open], newPractice([open]))).toBeNull();
   expect(practiceScore([open], newPractice([open])).canFinish).toBe(true);
 });
 
 it('rejects a saved queue missing a question with no recorded attempt', () => {
   const pool = questions.slice(0, 2);
   expect(isPractice(pool, { ...newPractice(pool), pending: [1] })).toBe(false);
+});
+
+it('rejects saved misses that contradict submitted attempts', () => {
+  const pool = questions.slice(0, 1);
+  const initial = newPractice(pool);
+  const right = updatePractice(pool, initial, submission(pool[0], 0));
+  const wrong = updatePractice(pool, initial, submission(pool[0], 0, false));
+  expect(isPractice(pool, { ...right, missed: [0] })).toBe(false);
+  expect(isPractice(pool, { ...wrong, missed: [] })).toBe(false);
+  expect(isPractice(pool, { ...wrong, missed: undefined })).toBe(true);
 });
