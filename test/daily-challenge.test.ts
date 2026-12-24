@@ -1,4 +1,5 @@
 import { submission } from './practice-fixtures';
+import { questions } from '@/data/questions';
 import {
   areDailySettingsValid,
   buildCalendarMonth,
@@ -46,9 +47,15 @@ it('samples distinct eligible questions, rejects stale actions, and starts fresh
   expect(resumed.session?.practice.pending).toEqual([1, 2, 3, 4]);
   expect(reviewDailyQuestion(resumed, day, { type: 'continue', turn: 0 })).toBe(resumed);
   expect(getDailySession(resumed, '2026-11-24')).toBeNull();
-  expect(areDailySettingsValid({ selectedCategories: ['SystemDesign'], questionCount: 1 })).toBe(
-    false,
-  );
+});
+
+it('allows a System Design challenge up to the number of scored questions', () => {
+  const eligible = questions.filter((q) => q.category === 'SystemDesign' && q.multipleChoice);
+  const settings = { selectedCategories: ['SystemDesign'], questionCount: eligible.length };
+  expect(areDailySettingsValid(settings)).toBe(true);
+  expect(areDailySettingsValid({ ...settings, questionCount: eligible.length + 1 })).toBe(false);
+  const { session } = startDailySession({ ...EMPTY_DAILY_STUDY, settings }, '2026-12-24');
+  expect(new Set(session?.questions)).toEqual(new Set(eligible));
 });
 
 it('earns one credit per finished day and freezes across an unlimited gap', () => {

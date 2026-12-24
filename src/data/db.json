@@ -4053,5 +4053,272 @@
         "The CPU retries the read after clearing only its translation cache."
       ]
     }
+  },
+  {
+    "question": "Which change scales a database vertically?",
+    "shortAnswer": "Vertical scaling adds resources to one server.",
+    "longAnswer": "Moving a database from a 16 GB host to a 64 GB host can keep more of its working set in memory. Horizontal scaling adds servers and shares the workload among them. One machine has a practical capacity ceiling.",
+    "category": "SystemDesign",
+    "referenceUrls": [
+      "https://www.mongodb.com/docs/manual/sharding/"
+    ],
+    "multipleChoice": {
+      "correct": "Give the existing database server more RAM.",
+      "distractors": [
+        "Add a second read replica.",
+        "Split tenants across two database servers.",
+        "Add a new shard for incoming orders.",
+        "Distribute reads across more database nodes."
+      ]
+    }
+  },
+  {
+    "question": "A team can still fit its workload on one larger database server. When would you scale up before sharding?",
+    "shortAnswer": "Scale up when more resources solve the measured bottleneck at an acceptable cost and most transactions need related data together.",
+    "longAnswer": "Suppose a larger machine keeps the active data in memory and meets the latency target for the next year. Keeping one database avoids routing queries and coordinating transactions across shards. Revisit horizontal scaling if growth will soon exceed the largest affordable host or if independent groups of customers can move to separate nodes easily.",
+    "category": "SystemDesign",
+    "referenceUrls": [
+      "https://www.mongodb.com/docs/manual/sharding/",
+      "https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding"
+    ]
+  },
+  {
+    "question": "How does horizontal partitioning differ from vertical partitioning in a database?",
+    "shortAnswer": "Horizontal partitioning splits rows. Vertical partitioning splits fields.",
+    "longAnswer": "A retailer could put orders from different regions in separate tables with identical columns. That splits rows horizontally. Moving large delivery instructions into a separate table keyed by order ID splits fields vertically. List views can read smaller rows, while a full order may require a join.",
+    "category": "SystemDesign",
+    "referenceUrls": [
+      "https://learn.microsoft.com/en-us/azure/architecture/best-practices/data-partitioning"
+    ],
+    "multipleChoice": {
+      "correct": "Horizontal splits rows and vertical splits columns.",
+      "distractors": [
+        "Horizontal splits columns and vertical splits rows.",
+        "Horizontal copies rows and vertical copies indexes.",
+        "Horizontal splits indexes and vertical splits rows.",
+        "Horizontal adds servers and vertical adds memory."
+      ]
+    }
+  },
+  {
+    "question": "A primary handles every write and sends copies to read replicas. Which change would distribute writes across independent owners?",
+    "shortAnswer": "Shard the data so each shard has its own writable primary.",
+    "longAnswer": "A read replica receives changes that the original primary has already processed. With horizontal sharding by customer, different primaries can accept writes for different customers. The benefit depends on how evenly those writes spread across shards.",
+    "category": "SystemDesign",
+    "referenceUrls": [
+      "https://learn.microsoft.com/en-us/azure/architecture/best-practices/data-partitioning",
+      "https://www.mongodb.com/docs/manual/sharding/"
+    ],
+    "multipleChoice": {
+      "correct": "Assign customer groups to separate writable shards.",
+      "distractors": [
+        "Add more read replicas to the primary.",
+        "Route reporting queries to a dedicated replica.",
+        "Give the primary a faster disk.",
+        "Batch incoming writes on the same primary."
+      ]
+    }
+  },
+  {
+    "question": "Orders are sharded by customer ID. What happens when a support agent searches by order ID alone and there is no global lookup index?",
+    "shortAnswer": "The search may have to query every shard unless the order ID reveals the customer or shard.",
+    "longAnswer": "A local index can find an order quickly once the request reaches the right shard. If the order number is opaque, the router has no way to choose that shard. A separate order-to-shard mapping can save those extra requests, but it must stay accurate when orders move.",
+    "category": "SystemDesign",
+    "referenceUrls": [
+      "https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding",
+      "https://www.mongodb.com/docs/manual/sharding/"
+    ]
+  },
+  {
+    "question": "What do you gain and lose by hashing sequential invoice numbers instead of sharding by invoice number ranges?",
+    "shortAnswer": "Hashing can spread new writes more evenly, but consecutive invoices may land on different shards.",
+    "longAnswer": "With range sharding, the latest invoices all reach the shard that owns the newest range. That makes a recent batch easy to retrieve but can overload one writer. A well-distributed hash spreads consecutive inserts around the cluster. A report covering a block of invoice numbers may then need results from every shard.",
+    "category": "SystemDesign",
+    "referenceUrls": [
+      "https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding"
+    ]
+  },
+  {
+    "question": "When is a NoSQL document database a good fit for a product catalog?",
+    "shortAnswer": "A document store fits when product types have different attributes and the main read fetches one product with its details.",
+    "longAnswer": "A camera has a sensor size and a jacket has fabric and sizing options. Each product document can hold the fields its page needs, including a small set of nested details. If many pages must show the same frequently changing supplier data, copying it into every document makes updates expensive. Consider references or a relational model for that part.",
+    "category": "SystemDesign",
+    "referenceUrls": [
+      "https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/data-store-overview",
+      "https://www.mongodb.com/docs/manual/data-modeling/concepts/embedding-vs-references/"
+    ]
+  },
+  {
+    "question": "What makes a relational SQL database a strong choice for an order system with frequent ad hoc reports?",
+    "shortAnswer": "SQL joins support new reporting questions, and constraints and transactions help keep related records consistent.",
+    "longAnswer": "A team might ask for returns by supplier this week and revenue by customer region next week. Related tables let analysts combine orders, items and customers without maintaining a separate copy for each report. Foreign keys can prevent orphaned items. If large reports compete with checkout traffic, consider moving analytics to a separate store.",
+    "category": "SystemDesign",
+    "referenceUrls": [
+      "https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/data-store-overview",
+      "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+    ]
+  },
+  {
+    "question": "Which transaction property keeps a failed transfer from committing only the debit?",
+    "shortAnswer": "Atomicity makes the debit and credit succeed or fail together within one transaction.",
+    "longAnswer": "Put both balance changes in the same transaction and roll it back if the credit fails. Committing the debit separately would leave a partial transfer that a later rollback could no longer undo. Isolation governs what concurrent operations can observe.",
+    "category": "SystemDesign",
+    "referenceUrls": [
+      "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+    ],
+    "multipleChoice": {
+      "correct": "Atomicity",
+      "distractors": [
+        "Isolation",
+        "Durability",
+        "Referential integrity",
+        "Eventual consistency"
+      ]
+    }
+  },
+  {
+    "question": "Which NoSQL model represents accounts as nodes and transfers as edges for tracing payment chains?",
+    "shortAnswer": "A graph database models accounts as nodes and transfers as directed edges.",
+    "longAnswer": "To investigate a payment chain, start at one account and follow outgoing transfers through several intermediaries. Each edge can carry an amount and timestamp. A graph model makes these paths explicit, while a simple balance lookup rarely needs a traversal.",
+    "category": "SystemDesign",
+    "referenceUrls": [
+      "https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/data-store-overview"
+    ],
+    "multipleChoice": {
+      "correct": "A graph database",
+      "distractors": [
+        "A document store",
+        "A wide-column store",
+        "A key-value store",
+        "A time-series database"
+      ]
+    }
+  },
+  {
+    "question": "A service can only look up values by exact key. Which request can it answer directly if sessions are keyed by session ID?",
+    "shortAnswer": "It can retrieve one session given its session ID.",
+    "longAnswer": "An exact key lookup goes straight to the value for that key. A user ID stored inside the value does not provide another lookup path. To list sessions by user efficiently, maintain a second mapping from each user to their session IDs.",
+    "category": "SystemDesign",
+    "referenceUrls": [
+      "https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/data-store-overview"
+    ],
+    "multipleChoice": {
+      "correct": "Get the session with a known session ID.",
+      "distractors": [
+        "List sessions for a particular user.",
+        "Find sessions expiring in the next hour.",
+        "Count sessions grouped by device type.",
+        "Find the most recently created session."
+      ]
+    }
+  },
+  {
+    "question": "When should a document database store a reference to an author instead of embedding the author's profile in every article?",
+    "shortAnswer": "Use a reference when many articles share a profile that changes often and readers need the current version.",
+    "longAnswer": "With one author record, changing a biography requires one update. Each article stores the author ID, so rendering the page may require another lookup. Embedding a byline makes sense if the article should preserve exactly what appeared at publication.",
+    "category": "SystemDesign",
+    "referenceUrls": [
+      "https://www.mongodb.com/docs/manual/data-modeling/concepts/embedding-vs-references/"
+    ]
+  },
+  {
+    "question": "On a cache-aside miss for an existing product, what does the application do?",
+    "shortAnswer": "It reads the product from the backing store, caches a copy and returns the product.",
+    "longAnswer": "A miss means the cache lacks a usable entry. The application still has a source of truth to consult. Once it fills the cache, later requests for the same key can skip the database until the entry expires or is invalidated.",
+    "category": "SystemDesign",
+    "referenceUrls": [
+      "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+    ],
+    "multipleChoice": {
+      "correct": "Fetch the product from storage and cache it.",
+      "distractors": [
+        "Report that the product does not exist.",
+        "Wait for a scheduled cache refresh.",
+        "Create a new product in the backing store.",
+        "Retry the cache until another reader fills it."
+      ]
+    }
+  },
+  {
+    "question": "Why can deleting a cache entry before committing a database update leave readers with the old value?",
+    "shortAnswer": "A concurrent reader can refill the empty cache from the database before the new value commits.",
+    "longAnswer": "Imagine the price is $10. A writer deletes the cached price, a reader sees a miss and caches $10, then the writer commits $12. The cache still serves $10. Committing first and invalidating afterward closes this particular window, though an older read already in flight can still race with invalidation.",
+    "category": "SystemDesign",
+    "referenceUrls": [
+      "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside"
+    ],
+    "multipleChoice": {
+      "correct": "A reader can repopulate the cache with the old value.",
+      "distractors": [
+        "Deleting the key rolls back the pending database write.",
+        "A cache miss extends the deleted entry’s lifetime.",
+        "The database skips updates when a cache key is absent.",
+        "The cache automatically restores deleted keys on commit."
+      ]
+    }
+  },
+  {
+    "question": "Which data would be riskiest to store only in a Redis cache configured with allkeys-lru?",
+    "shortAnswer": "An irreplaceable payment ledger is a poor fit because Redis can evict its entries under memory pressure.",
+    "longAnswer": "With allkeys-lru, even keys without an expiration time are candidates for eviction. Losing a rendered page costs time because the service must rebuild it. Losing the only record of a payment destroys information. Keep the ledger in durable storage and cache summaries that can be reconstructed.",
+    "category": "SystemDesign",
+    "referenceUrls": [
+      "https://redis.io/docs/latest/develop/reference/eviction/"
+    ],
+    "multipleChoice": {
+      "correct": "The sole ledger of settled payments.",
+      "distractors": [
+        "Thumbnails generated from stored originals.",
+        "Search results from a durable index.",
+        "Rendered pages built from saved articles.",
+        "Daily totals computed from archived orders."
+      ]
+    }
+  },
+  {
+    "question": "What happens when a Redis primary is over its memory limit under noeviction and a client tries to add a new key?",
+    "shortAnswer": "Redis rejects the write with an error. Reads of existing keys can still succeed.",
+    "longAnswer": "The noeviction policy keeps Redis from discarding keys to make room for new data. The application must handle the failed write. For a cache, it can still return the value fetched from the backing store and record the failed cache fill.",
+    "category": "SystemDesign",
+    "referenceUrls": [
+      "https://redis.io/docs/latest/develop/reference/eviction/"
+    ],
+    "multipleChoice": {
+      "correct": "It rejects the write and continues serving reads.",
+      "distractors": [
+        "It evicts the least recently used key.",
+        "It queues the write until another key expires.",
+        "It spills the new value to disk automatically.",
+        "It blocks both reads and writes until restart."
+      ]
+    }
+  },
+  {
+    "question": "A Redis instance uses only RDB snapshots. Which acknowledged writes are at risk if it crashes and recovers from its latest completed snapshot?",
+    "shortAnswer": "Writes after the point in time captured by the snapshot can be lost.",
+    "longAnswer": "Suppose the latest snapshot represents the database at noon and the server crashes at 12:04. Restoring that file brings back the noon state. A write acknowledged at 12:02 can disappear, even if the snapshot finished writing to disk at 12:03.",
+    "category": "SystemDesign",
+    "referenceUrls": [
+      "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/"
+    ],
+    "multipleChoice": {
+      "correct": "Writes made after the snapshot’s capture point.",
+      "distractors": [
+        "Only writes that changed multiple keys.",
+        "Only writes to keys with an expiration time.",
+        "Only writes made after the snapshot file finished saving.",
+        "No acknowledged writes because each triggers a snapshot."
+      ]
+    }
+  },
+  {
+    "question": "When could adding a Redis cache make a read-heavy endpoint slower?",
+    "shortAnswer": "A remote cache can add latency when most keys are read only once or the database lookup is already cheap.",
+    "longAnswer": "Consider a report endpoint where almost every request uses a different filter combination. Each miss adds a network lookup and a cache fill while the database still runs the query. Compare the hit rate, database load and end-to-end latency with and without caching. Popular shared reports may justify caching even if one-off reports do not.",
+    "category": "SystemDesign",
+    "referenceUrls": [
+      "https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside",
+      "https://redis.io/docs/latest/develop/reference/eviction/"
+    ]
   }
 ]
